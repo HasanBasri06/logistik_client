@@ -63,7 +63,7 @@
 
                 <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <div
-                        v-for="doc in documentFields"
+                        v-for="doc in documentsFor(user)"
                         :key="doc.key"
                         class="rounded-lg border border-gray-100 bg-gray-50 p-3"
                     >
@@ -300,13 +300,20 @@ import { useAdminStore } from '@/stores/admin';
 const adminStore = useAdminStore();
 const PER_PAGE = 10;
 
+/** `for`: yalnızca o kullanıcı tipinde gösterilir (yoksa herkeste) */
 const documentFields = [
     { key: 'profile_image', label: 'Profil Fotoğrafı' },
     { key: 'id_image', label: 'Kimlik Belgesi' },
-    { key: 'src_doc', label: 'SRC Belgesi' },
-    { key: 'psikoteknik_doc', label: 'Psikoteknik Belgesi' },
-    { key: 'driving_licance_doc', label: 'Ehliyet Belgesi' },
+    { key: 'tax_plate_doc', label: 'E-Vergi Levhası', for: 'cargo_owner' },
+    { key: 'src_doc', label: 'SRC Belgesi', for: 'vehicle_owner' },
+    { key: 'psikoteknik_doc', label: 'Psikoteknik Belgesi', for: 'vehicle_owner' },
+    { key: 'driving_licance_doc', label: 'Ehliyet Belgesi', for: 'vehicle_owner' },
 ];
+
+/** Kullanıcı tipine uygun belgeler; tipi bilinmeyen / farklı tipte yüklenmiş belge de gizlenmez */
+function documentsFor(user) {
+    return documentFields.filter((d) => !d.for || d.for === user?.type || !!user?.[d.key]);
+}
 
 const users = ref([]);
 const loading = ref(false);

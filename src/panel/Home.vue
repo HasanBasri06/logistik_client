@@ -1,5 +1,5 @@
 <template>
-    <div class="h-screen overflow-hidden flex flex-col">
+    <div class="h-screen overflow-hidden flex flex-col" @wheel="onPageWheel">
         <Header />
         <!-- Yük sahibine panelde ilan listelenmez: yalnızca şu anki işler -->
         <div v-if="isCargoOwner" class="flex-1 min-h-0 overflow-y-auto bg-gray-50">
@@ -715,7 +715,7 @@
 
 
                 <!-- Sağ: İlanlar (Benim İlanlarım + Diğer İlanlar) -->
-                <div class="flex-1 flex flex-col gap-5  overflow-y-auto pb-10 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                <div ref="listingsScrollRef" class="flex-1 flex flex-col gap-5  overflow-y-auto pb-10 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                     <p v-if="shipmentsError" class="text-sm text-red-600">{{ shipmentsError }}</p>
                     <template v-else-if="shipmentsLoading">
                         <div class="flex flex-col gap-3">
@@ -1133,6 +1133,30 @@ const fromCityDropdownOpen = ref(false);
 const fromDropdownOpen = ref(false);
 const toDropdownOpen = ref(false);
 const searchBarRef = ref(null);
+/** İlan akışının kaydırma kutusu */
+const listingsScrollRef = ref(null);
+
+/**
+ * Sayfanın her yerinden (başlık, arama çubuğu, boşluklar) tekerlekle ilan akışı kayar; imleç kutunun üstünde
+ * olmak zorunda değil. İmleç kendi kaydırılabilir alanındaysa (filtreler, açılır listeler), haritada ya da
+ * açık bir pencerede (modal) ise o alan kendi davranışını korur.
+ */
+function onPageWheel(e) {
+    const list = listingsScrollRef.value;
+    if (!list || e.ctrlKey || !e.deltaY || list.contains(e.target)) return;
+    for (let el = e.target; el && el !== e.currentTarget; el = el.parentElement) {
+        if (el.classList?.contains('leaflet-container')) return;
+        const st = getComputedStyle(el);
+        if (st.position === 'fixed') return;
+        if (/(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 1) {
+            const canScroll = e.deltaY < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+            if (canScroll) return;
+        }
+    }
+    const step = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * list.clientHeight : e.deltaY;
+    list.scrollTop += step;
+    e.preventDefault();
+}
 const mobileFilterOpen = ref(false);
 const mobileLocationPickerOpen = ref(false);
 const mobileLocationPickerFor = ref('from'); // 'from' | 'to'

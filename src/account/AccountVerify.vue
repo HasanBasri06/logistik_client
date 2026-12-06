@@ -180,6 +180,59 @@
                         </div>
                     </div>
                     
+                    <!-- E-Vergi Levhası (yalnızca yük sahibi) -->
+                    <div v-if="isCargoOwner" class="">
+                        <div class="flex items-center gap-3 mb-4">
+                            <i
+                                :class="[
+                                    'pi',
+                                    verificationStatus.taxPlate ? 'pi-check-circle text-green-600' : 'pi-times-circle text-gray-400'
+                                ]"
+                                style="font-size: 24px;"
+                            ></i>
+                            <div>
+                                <p class="text-sm font-medium text-gray-900">E-Vergi Levhası</p>
+                                <p :class="['text-xs', verificationStatus.taxPlate ? 'text-green-600 font-medium' : 'text-gray-500']">
+                                    {{ verificationStatus.taxPlate ? 'Yüklendi' : 'Yüklenmedi' }}
+                                </p>
+                            </div>
+                        </div>
+                        <div v-if="!verificationStatus.taxPlate" class="flex flex-col gap-2">
+                            <label class="text-sm font-medium text-gray-700 mb-2">E-Vergi Levhası Yükle</label>
+                            <div v-if="taxPlateProgress > 0 && taxPlateProgress < 100" class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                                <div
+                                    class="bg-primary h-2 rounded-full transition-all duration-300"
+                                    :style="{ width: taxPlateProgress + '%' }"
+                                ></div>
+                            </div>
+                            <div class="relative">
+                                <input
+                                    type="file"
+                                    @change="handleTaxPlateFile"
+                                    accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                                    class="hidden"
+                                    id="tax-plate-file-input"
+                                />
+                                <label
+                                    for="tax-plate-file-input"
+                                    class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 hover:border-primary transition-all duration-200"
+                                >
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <i class="pi pi-cloud-upload text-4xl text-gray-400 mb-2"></i>
+                                        <p class="mb-2 text-sm text-gray-500">
+                                            <span class="font-semibold text-primary">Dosya seçin</span> veya sürükleyip bırakın
+                                        </p>
+                                        <p class="text-xs text-gray-500">PDF, JPG, JPEG, PNG · en fazla 5MB</p>
+                                    </div>
+                                </label>
+                            </div>
+                            <p v-if="taxPlateFileName" class="text-sm text-gray-600 mt-2 flex items-center gap-2">
+                                <i class="pi pi-file text-primary"></i>
+                                <span>{{ taxPlateFileName }}</span>
+                            </p>
+                        </div>
+                    </div>
+
                     <!-- İlan Yayınlama (yalnızca yük sahibi) -->
                     <div v-if="isCargoOwner" class="">
                         <div class="flex items-center gap-3 mb-4">
@@ -532,6 +585,7 @@ const verificationStatus = ref({
     psychotechnical: false,
     license: false,
     listings: false,
+    taxPlate: false,
     verified: false,
 });
 
@@ -542,7 +596,7 @@ const serverTotalCount = ref(7);
 const listingsCount = ref(0);
 const listingsRequired = ref(3);
 
-const totalCount = computed(() => serverTotalCount.value || (isCargoOwner.value ? 5 : 7));
+const totalCount = computed(() => serverTotalCount.value || (isCargoOwner.value ? 6 : 7));
 
 const listingsProgress = computed(() => {
     if (listingsRequired.value <= 0) return 0;
@@ -714,6 +768,29 @@ const identityProgress = ref(0);
 const srcProgress = ref(0);
 const psychotechnicalProgress = ref(0);
 const licenseProgress = ref(0);
+const taxPlateProgress = ref(0);
+const taxPlateFileName = ref('');
+
+/** E-vergi levhası: yalnızca PDF / JPG / PNG */
+const TAX_PLATE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+
+const handleTaxPlateFile = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!TAX_PLATE_TYPES.includes(file.type) && !['pdf', 'jpg', 'jpeg', 'png'].includes(ext)) {
+        toast.error('Geçersiz dosya türü. Sadece PDF, JPG veya PNG yükleyebilirsiniz.', { duration: 5000 });
+        return;
+    }
+    if (file.size > MAX_DOC_MB * 1024 * 1024) {
+        toast.error(`Dosya en fazla ${MAX_DOC_MB}MB olabilir.`, { duration: 5000 });
+        return;
+    }
+    taxPlateFileName.value = file.name;
+    await uploadDocument('tax_plate_doc', file, taxPlateProgress);
+    taxPlateFileName.value = '';
+};
 
 const MAX_PROFILE_PHOTO_MB = 5;
 const MAX_DOC_MB = 5;

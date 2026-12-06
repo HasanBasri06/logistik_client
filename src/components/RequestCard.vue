@@ -1,7 +1,7 @@
 <template>
     <div
         v-if="request && Object.keys(request).length > 0"
-        class="w-full rounded-xl border p-5 shadow-sm transition-shadow"
+        class="w-full flex flex-col rounded-xl border p-5 shadow-sm transition-shadow"
         :class="cardClass"
     >
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-4">
@@ -20,8 +20,8 @@
         <p v-if="request.message" class="mt-4 text-sm leading-relaxed" :class="isDeactivated ? 'text-gray-400' : 'text-gray-600'">
             {{ request.message }}
         </p>
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-4">
-            <div class="flex items-center gap-3">
+        <div class="mt-4 border-t border-gray-100 pt-4">
+            <div class="flex items-center gap-3 min-w-0">
                 <span class="relative shrink-0">
                     <span
                         class="flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold"
@@ -46,11 +46,13 @@
                     </p>
                 </div>
             </div>
-            <div v-if="!isAccepted" class="flex items-center gap-2">
+        </div>
+        <!-- Mesaj / Hemen Al: kart yüksekliği ne olursa olsun hep en altta -->
+        <div v-if="!isAccepted" class="mt-auto pt-4 flex items-center gap-2">
                 <button
                     type="button"
                     :disabled="actionsDisabled"
-                    class="rounded-xl border border-primary px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+                    class="flex-1 rounded-xl border border-primary px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
                     :class="isDeactivated ? 'border-gray-200 text-gray-400' : ''"
                     @click="$emit('message-click', request)"
                 >
@@ -59,13 +61,12 @@
                 <button
                     v-if="showAcceptButton"
                     type="button"
-                    class="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                    class="flex-1 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                     :disabled="actionsDisabled || acceptLoading"
                     @click="$emit('accept-click', request)"
                 >
                     {{ acceptLoading ? 'İşleniyor...' : 'Hemen Al' }}
                 </button>
-            </div>
         </div>
     </div>
     <div v-else class="rounded-xl border border-gray-200 bg-gray-50 p-4 text-center text-sm text-gray-500">

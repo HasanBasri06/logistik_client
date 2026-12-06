@@ -11,58 +11,63 @@
                 <span class="text-gray-500">Araçlarınız yükleniyor...</span>
             </div>
         </template>
-        <!-- Liste görünümü: araç görseli solda, bilgiler ve işlem sağda -->
-        <div v-else class="flex flex-col gap-2">
-            <!-- Yeni araç ekle satırı -->
+        <!-- Grid görünümü: her araç bir kart -->
+        <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 pb-4">
+            <!-- Araç kartları -->
+            <div
+                v-for="userCar in myCars"
+                :key="userCar.id"
+                class="group flex flex-col rounded-2xl bg-white border border-gray-200 overflow-hidden shadow-sm hover:border-primary/40 hover:shadow-md transition-all"
+            >
+                <div class="relative h-44 flex items-center justify-center bg-gradient-to-b from-gray-50 to-white px-6 pt-5 pb-3">
+                    <img
+                        :src="getUserCarCardImageUrl(userCar)"
+                        :alt="userCar.car?.name"
+                        class="max-h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                        loading="lazy"
+                    />
+                </div>
+                <div class="flex-1 flex flex-col gap-3 px-4 pb-4 pt-3 border-t border-gray-100">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <h3 class="text-base font-bold text-gray-900 truncate">{{ userCar.car?.name || 'Araç' }}</h3>
+                            <p class="text-xs text-gray-500 truncate">
+                                {{ userCar.carDetail ? (userCar.carDetail.value || userCar.carDetail.name) : '—' }}
+                            </p>
+                        </div>
+                        <!-- Plaka (TR plakası stili) -->
+                        <div v-if="userCar.plate || userCar.plaka" class="inline-flex items-stretch h-[28px] border-2 border-slate-900 rounded overflow-hidden bg-white shrink-0">
+                            <span class="flex items-center justify-center w-6 bg-[#003399] text-white text-[10px] font-extrabold">TR</span>
+                            <span class="flex items-center px-1.5 text-[11px] font-black text-slate-900 tracking-wider whitespace-nowrap">{{ userCar.plate || userCar.plaka }}</span>
+                        </div>
+                    </div>
+                    <div class="mt-auto flex justify-end">
+                        <button
+                            type="button"
+                            @click.stop="editVehicle(userCar)"
+                            class="edit-vehicle-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-primary hover:bg-primary/90 transition-colors"
+                        >
+                            <i class="pi pi-pencil text-xs"></i>
+                            Düzenle
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yeni araç ekle kartı -->
             <button
                 type="button"
                 @click="onAddVehicleClick"
-                class="group flex items-center gap-4 px-4 py-3 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/60 hover:bg-primary/5 hover:border-primary/40 transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-primary/30"
+                class="group flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/60 hover:bg-primary/5 hover:border-primary/40 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/30"
             >
-                <span class="w-12 h-12 rounded-full bg-primary/10 group-hover:bg-primary/20 flex items-center justify-center shrink-0 transition-colors">
+                <span class="w-14 h-14 rounded-full bg-primary/10 group-hover:bg-primary/20 flex items-center justify-center transition-colors">
                     <i class="pi pi-plus text-xl text-primary"></i>
                 </span>
-                <span>
+                <span class="text-center">
                     <span class="block text-sm font-semibold text-gray-700 group-hover:text-primary transition-colors">Yeni araç ekle</span>
                     <span class="block text-xs text-gray-400">Tıklayarak araç ekleyin</span>
                 </span>
             </button>
-
-            <!-- Araç satırları -->
-            <div
-                v-for="userCar in myCars"
-                :key="userCar.id"
-                class="group flex items-stretch rounded-xl bg-white border border-gray-200 overflow-hidden hover:border-gray-300 transition-colors"
-            >
-                <div class="w-28 sm:w-36 shrink-0 flex items-center justify-center bg-gray-50 border-r border-gray-100 p-2">
-                    <img
-                        :src="getUserCarCardImageUrl(userCar)"
-                        :alt="userCar.car?.name"
-                        class="w-full h-16 object-contain"
-                        loading="lazy"
-                    />
-                </div>
-                <div class="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 px-4 py-3">
-                    <div class="min-w-0 sm:flex-1">
-                        <h3 class="text-sm font-bold text-gray-900 truncate">{{ userCar.car?.name || 'Araç' }}</h3>
-                        <p v-if="userCar.carDetail" class="text-xs text-gray-500 truncate">{{ userCar.carDetail.value || userCar.carDetail.name }}</p>
-                    </div>
-                    <!-- Plaka (TR plakası stili) -->
-                    <div v-if="userCar.plate || userCar.plaka" class="inline-flex items-stretch self-start sm:self-center h-[28px] min-w-0 border-2 border-slate-900 rounded overflow-hidden bg-white shrink-0">
-                        <span class="flex items-center justify-center w-6 bg-[#003399] text-white text-[10px] font-extrabold">TR</span>
-                        <span class="flex items-center px-1.5 text-[11px] font-black text-slate-900 tracking-wider whitespace-nowrap">{{ userCar.plate || userCar.plaka }}</span>
-                    </div>
-                    <span v-else class="text-sm text-gray-400">—</span>
-                    <button
-                        type="button"
-                        @click.stop="editVehicle(userCar)"
-                        class="edit-vehicle-btn self-start sm:self-center shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-primary hover:bg-primary/90 transition-colors"
-                    >
-                        <i class="pi pi-pencil text-xs"></i>
-                        Düzenle
-                    </button>
-                </div>
-            </div>
         </div>
 
         <!-- Araç Düzenleme Modal -->
@@ -94,7 +99,7 @@
                                 v-if="slot.preview"
                                 :src="slot.preview"
                                 :alt="`Araç fotoğrafı ${slot.index}`"
-                                class="w-full h-28 object-cover"
+                                class="w-full h-28 object-contain bg-white"
                             />
                             <div v-else class="flex-1 flex flex-col items-center justify-center gap-1 p-3 text-center">
                                 <i class="pi pi-camera text-xl text-gray-400"></i>
@@ -155,7 +160,7 @@
             class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
             @click.self="closeAddVehicleModal"
         >
-            <div class="bg-white shadow-xl overflow-hidden flex flex-col rounded-lg transition-all duration-300 md:w-[60vw] md:max-w-[40vw] md:h-[70vh] md:max-h-[70vh] w-full h-full">
+            <div class="bg-white shadow-xl overflow-hidden flex flex-col rounded-lg transition-all duration-300 md:w-[90vw] md:max-w-5xl md:h-[88vh] md:max-h-[88vh] w-full h-full">
                 <!-- Modal Header -->
                 <div class="flex items-center justify-between p-6 border-b border-gray-200 shrink-0">
                     <h3 class="text-xl font-semibold text-gray-900">Yeni Araç Ekle</h3>
@@ -250,7 +255,7 @@
                                 v-if="slot.preview"
                                 :src="slot.preview"
                                 :alt="`Araç fotoğrafı ${slot.index}`"
-                                class="w-full h-28 object-cover"
+                                class="w-full h-28 object-contain bg-white"
                             />
                             <div v-else class="flex-1 flex flex-col items-center justify-center gap-1 p-3 text-center">
                                 <i class="pi pi-camera text-xl text-gray-400"></i>
@@ -892,9 +897,11 @@ onMounted(fetchMyCars);
 }
 
 .vehicle-slide {
+    box-sizing: border-box;
     width: 100%;
     height: 100%;
-    min-height: 200px;
+    min-height: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -902,13 +909,18 @@ onMounted(fetchMyCars);
     cursor: pointer;
     background: #f9fafb;
     position: relative;
-    padding: 25px;
+    /* Alttaki isim etiketi görselin üstüne binmesin */
+    padding: 8px 56px 60px;
 }
 
 .vehicle-slide-image {
+    /* Görsel kutuya tamamen sığar, kırpılmaz */
+    display: block;
     width: 100%;
     height: 100%;
-    min-height: 180px;
+    min-height: 0;
+    max-height: 100%;
+    flex: 1 1 0;
     object-fit: contain;
 }
 

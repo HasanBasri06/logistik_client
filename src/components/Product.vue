@@ -2,7 +2,7 @@
   <!-- LİSTE GÖRÜNÜMÜ: tek satır; araç görseli solda, bilgiler yan yana (variant="list") -->
   <div
     v-if="variant === 'list'"
-    class="w-full flex items-stretch bg-white border border-gray-200 rounded-xl overflow-hidden cursor-pointer transition-colors hover:border-primary hover:bg-primary/[0.02]"
+    class="w-full shrink-0 min-h-[96px] flex items-stretch bg-white border border-gray-200 rounded-xl overflow-hidden cursor-pointer transition-colors hover:border-primary hover:bg-primary/[0.02]"
     @click="handleClick($event, shipment)"
   >
     <!-- Sol şerit: Fast / Parça Yük / normal rengi -->
@@ -12,18 +12,18 @@
       aria-hidden="true"
     />
     <!-- Araç görseli -->
-    <div class="hidden sm:flex w-28 md:w-32 shrink-0 items-center justify-center bg-gray-50 border-r border-gray-100 p-2">
+    <div class="hidden sm:flex w-28 md:w-36 shrink-0 items-center justify-center bg-gray-50 border-r border-gray-100 p-3">
       <img
         v-if="vehicles[0]?.image"
         :src="vehicles[0].image"
         :alt="vehicles[0].label"
-        class="w-full h-16 object-contain"
+        class="w-full h-20 object-contain"
         loading="lazy"
       />
       <i v-else class="pi pi-truck text-2xl text-gray-300" />
     </div>
 
-    <div class="flex-1 min-w-0 flex flex-col md:flex-row md:items-center gap-3 md:gap-5 px-4 py-3">
+    <div class="flex-1 min-w-0 flex flex-col md:flex-row md:items-center gap-3 md:gap-5 px-4 sm:px-5 py-4 sm:py-5">
       <!-- Güzergah + tarih/saat -->
       <div class="md:w-[34%] min-w-0">
         <div class="flex items-center gap-2 min-w-0">

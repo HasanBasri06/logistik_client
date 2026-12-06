@@ -75,76 +75,74 @@
             <p class="text-xs text-gray-500">Yük sahibi</p>
             <p class="truncate text-sm font-bold text-gray-900">{{ job.owner.name }}</p>
           </div>
-          <RouterLink
-            :to="{ path: `/vehicle-owner/messages/${job.owner.id}`, query: { shipment_id: job.shipment_id } }"
-            class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/15"
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/15 cursor-pointer"
+            @click="chatOpen = true"
           >
             <MessageCircle class="h-4 w-4" />
             Mesaj
-          </RouterLink>
+          </button>
         </div>
 
         <p v-if="job.explanation" class="mt-4 rounded-2xl bg-gray-50 p-3.5 text-sm leading-relaxed text-gray-700">
           {{ job.explanation }}
         </p>
 
-        <!-- Aksiyonlar -->
-        <div class="mt-8 flex flex-col gap-3 sm:flex-row-reverse">
-          <button
-            type="button"
-            class="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-linear-to-r from-primary to-secondary text-base font-bold text-white shadow-lg shadow-primary/20 transition-opacity hover:opacity-95 disabled:opacity-60"
-            :disabled="busy"
-            @click="confirm = 'finish'"
-          >
-            <CheckCircle2 class="h-5 w-5" />
-            Teslim Ettim · İşi Bitir
-          </button>
+        <!-- Web'de iş bitirilmez (teslimat fotoğrafıyla mobilden): detay + sürüş iptali -->
+        <div class="mt-8 flex">
           <RouterLink
             :to="`/posts/${job.slug}`"
-            class="flex h-[52px] items-center justify-center rounded-full border border-gray-200 px-6 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            class="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-linear-to-r from-primary to-secondary text-base font-bold text-white shadow-lg shadow-primary/20 transition-opacity hover:opacity-95"
           >
-            İlan detayı
+            <Eye class="h-5 w-5" />
+            Detayları görüntüle
           </RouterLink>
         </div>
         <button
           type="button"
-          class="mx-auto mt-4 block text-sm font-semibold text-gray-400 hover:text-red-600 disabled:opacity-50"
+          class="mx-auto mt-4 block text-sm font-semibold text-gray-400 hover:text-red-600 disabled:opacity-50 cursor-pointer"
           :disabled="busy"
-          @click="confirm = 'cancel'"
+          @click="confirmCancel = true"
         >
           Sürüşü iptal et
         </button>
       </div>
     </div>
 
-    <!-- Onay -->
+    <!-- Yük sahibiyle sohbet: sağdan çekmece, socket ile anlık -->
+    <JobChatDrawer
+      :open="chatOpen"
+      :peer="job.owner"
+      :shipment-id="job.shipment_id"
+      :subtitle="`${city(job.from)} → ${city(job.to)}`"
+      @close="chatOpen = false"
+    />
+
+    <!-- İptal onayı -->
     <Teleport to="body">
-      <div v-if="confirm" class="fixed inset-0 z-[90] flex items-center justify-center p-4" role="dialog" aria-modal="true">
-        <div class="absolute inset-0 bg-black/40" @click="!busy && (confirm = null)" />
+      <div v-if="confirmCancel" class="fixed inset-0 z-[90] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div class="absolute inset-0 bg-black/40" @click="!busy && (confirmCancel = false)" />
         <div class="relative w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl">
-          <h2 class="text-lg font-bold text-gray-900">
-            {{ confirm === 'finish' ? 'Yükü teslim ettin mi?' : 'Sürüşü iptal et' }}
-          </h2>
-          <p class="mt-2 text-sm text-gray-500">
-            {{
-              confirm === 'finish'
-                ? `${city(job.from)} → ${city(job.to)} işi tamamlandı olarak işaretlenecek ve yük sahibine bildirim gidecek.`
-                : 'Bu iş iptal edilecek. Bu işlem geri alınamaz.'
-            }}
-          </p>
+          <h2 class="text-lg font-bold text-gray-900">Sürüşü iptal et</h2>
+          <p class="mt-2 text-sm text-gray-500">Bu iş iptal edilecek. Bu işlem geri alınamaz.</p>
           <div class="mt-6 flex gap-2">
-            <button type="button" class="h-11 flex-1 rounded-full border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50" :disabled="busy" @click="confirm = null">
+            <button
+              type="button"
+              class="h-11 flex-1 rounded-full border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+              :disabled="busy"
+              @click="confirmCancel = false"
+            >
               Vazgeç
             </button>
             <button
               type="button"
-              class="h-11 flex-1 rounded-full text-sm font-bold text-white disabled:opacity-60"
-              :class="confirm === 'finish' ? 'bg-primary hover:bg-primary-dark' : 'bg-red-600 hover:bg-red-700'"
+              class="h-11 flex-1 rounded-full bg-red-600 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-60"
               :disabled="busy"
-              @click="runAction"
+              @click="cancelDrive"
             >
               <i v-if="busy" class="pi pi-spin pi-spinner"></i>
-              <span v-else>{{ confirm === 'finish' ? 'Evet, bitir' : 'İptal et' }}</span>
+              <span v-else>İptal et</span>
             </button>
           </div>
         </div>
@@ -156,8 +154,9 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
-import { Banknote, CalendarClock, CheckCircle2, MessageCircle, Package, Truck } from 'lucide-vue-next';
+import { Banknote, CalendarClock, Eye, MessageCircle, Package, Truck } from 'lucide-vue-next';
 import api from '@/api';
+import JobChatDrawer from '@/components/JobChatDrawer.vue';
 
 const props = defineProps({
   /** `/vehicle/active-jobs` → jobs */
@@ -165,7 +164,8 @@ const props = defineProps({
 });
 const emit = defineEmits(['changed']);
 
-const confirm = ref(null);
+const confirmCancel = ref(false);
+const chatOpen = ref(false);
 const busy = ref(false);
 
 // Aynı anda tek aktif iş olur; birden fazla gelirse en güncel olan gösterilir
@@ -217,13 +217,12 @@ const initials = (name) =>
     .join('')
     .toLocaleUpperCase('tr-TR');
 
-async function runAction() {
-  const action = confirm.value;
+async function cancelDrive() {
   busy.value = true;
   try {
-    await api.post(`/vehicle/orders/${job.value.shipment_id}/${action === 'finish' ? 'finish-drive' : 'cancel-drive'}`);
-    toast.success(action === 'finish' ? 'Teslimat tamamlandı. Kolay gelsin!' : 'Sürüş iptal edildi.');
-    confirm.value = null;
+    await api.post(`/vehicle/orders/${job.value.shipment_id}/cancel-drive`);
+    toast.success('Sürüş iptal edildi.');
+    confirmCancel.value = false;
     emit('changed');
   } catch (err) {
     toast.error(err?.response?.data?.message || 'İşlem tamamlanamadı.');

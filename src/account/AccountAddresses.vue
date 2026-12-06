@@ -24,37 +24,57 @@
                 <p>Kayıtlı adresiniz bulunmuyor.</p>
                 <p class="text-sm mt-1">Yeni adres ekleyerek teslimat adreslerinizi yönetebilirsiniz.</p>
             </div>
-            <!-- Liste görünümü: her adres tek satır -->
-            <div v-else class="flex flex-col gap-2">
+            <!-- Grid görünümü: her adres bir kart -->
+            <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 pb-2">
                 <div
                     v-for="address in addresses"
                     :key="address.id"
-                    class="flex items-center gap-4 rounded-xl border border-gray-200 bg-white px-4 py-3 hover:border-gray-300 transition-colors"
+                    class="group relative flex flex-col rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-all hover:border-primary/40 hover:shadow-md"
+                    :class="address.status === 'active' ? '' : 'opacity-75'"
                 >
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <i class="pi pi-map-marker" style="font-size: 16px;"></i>
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <h3 class="text-sm font-semibold text-gray-900 truncate">{{ address.name }}</h3>
-                        <p class="text-xs text-gray-500 truncate">
-                            {{ address.city }} / {{ address.district }}<template v-if="address.description"> · {{ address.description }}</template>
-                        </p>
+                    <div class="flex items-start gap-3">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                            <i class="pi pi-map-marker" style="font-size: 18px;"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <h3 class="text-sm font-semibold text-gray-900 truncate" :title="address.name">{{ address.name }}</h3>
+                            <p class="mt-0.5 text-xs font-medium text-primary truncate">
+                                {{ [address.city, address.district].filter(Boolean).join(' / ') || '—' }}
+                            </p>
+                        </div>
+                        <span
+                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0"
+                            :class="statusClass(address.status)"
+                        >
+                            {{ statusLabel(address.status) }}
+                        </span>
                     </div>
-                    <span
-                        class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-xs font-medium shrink-0"
-                        :class="statusClass(address.status)"
-                    >
-                        {{ statusLabel(address.status) }}
-                    </span>
-                    <button
-                        type="button"
-                        class="shrink-0 px-3 py-1.5 border border-primary text-primary text-xs font-semibold rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-1.5"
-                        @click="openEditModal(address)"
-                    >
-                        <i class="pi pi-pencil" style="font-size: 12px;" />
-                        Düzenle
-                    </button>
+                    <p class="mt-3 text-sm text-gray-600 leading-relaxed line-clamp-3 min-h-[3.75rem]">
+                        {{ address.description || 'Açıklama eklenmemiş.' }}
+                    </p>
+                    <div class="mt-auto pt-3 border-t border-gray-100 flex justify-end">
+                        <button
+                            type="button"
+                            class="px-3 py-1.5 border border-primary text-primary text-xs font-semibold rounded-lg hover:bg-primary/5 transition-colors flex items-center gap-1.5"
+                            @click="openEditModal(address)"
+                        >
+                            <i class="pi pi-pencil" style="font-size: 12px;" />
+                            Düzenle
+                        </button>
+                    </div>
                 </div>
+
+                <!-- Yeni adres kartı -->
+                <button
+                    type="button"
+                    class="flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-gray-200 text-gray-500 transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary"
+                    @click="openAddModal"
+                >
+                    <span class="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 group-hover:bg-primary/10">
+                        <i class="pi pi-plus" style="font-size: 16px;"></i>
+                    </span>
+                    <span class="text-sm font-semibold">Yeni Adres Ekle</span>
+                </button>
             </div>
         </template>
 

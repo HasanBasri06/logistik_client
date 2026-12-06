@@ -12,6 +12,21 @@
 
                 <!-- Sağ taraf: mobilde hamburger, masaüstünde menü -->
                 <ul class="flex items-center gap-6 text-sm font-medium">
+                    <!-- Tema: yalnızca giriş yapılmış ve giriş gerektiren sayfalarda (diğerleri hep açık tema) -->
+                    <li v-if="darkAllowed" class="-mr-3 md:mr-0">
+                        <button
+                            type="button"
+                            class="theme-toggle relative w-9 h-9 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors cursor-pointer"
+                            :aria-label="isDark ? 'Açık temaya geç' : 'Karanlık temaya geç'"
+                            :title="isDark ? 'Açık tema' : 'Karanlık tema'"
+                            @click="toggleTheme"
+                        >
+                            <Transition name="theme-icon" mode="out-in">
+                                <Sun v-if="isDark" key="sun" class="w-5 h-5 text-amber-400" />
+                                <Moon v-else key="moon" class="w-5 h-5" />
+                            </Transition>
+                        </button>
+                    </li>
                     <!-- Mobil: hamburger (vue3-tour: giriş yapılmışken #tour-hesap-mobil) -->
                     <li class="md:hidden" :id="authStore.isAuthenticated ? 'tour-hesap-mobil' : undefined">
                         <button type="button"
@@ -299,13 +314,15 @@ import EkibineSorModal from './EkibineSorModal.vue';
 import AccountBreadcrumb from './AccountBreadcrumb.vue';
 import { storeToRefs } from 'pinia';
 import api from '@/api';
-import { Router } from 'lucide-vue-next';
+import { Moon, Router, Sun } from 'lucide-vue-next';
+import { useTheme } from '@/composables/useTheme';
 import { useInboxUnreadStore } from '@/stores/inbox-unread';
 import { useGlobalInboxUnread } from '@/composables/useGlobalInboxUnread';
 
 const authStore = useAuthStore();
 const router = useRouter();
 const route = useRoute();
+const { isDark, darkAllowed, toggleTheme } = useTheme();
 const { user, requestShowLoginModal } = storeToRefs(authStore);
 /** Hesap paneli sayfaları (araç / yük sahibi): header tam genişlik */
 /** Sayfa panel düzenindeyse (ör. yük sahibinin kendi ilan detayı) header'ı panel moduna alır */
@@ -439,5 +456,18 @@ const handleGotoAccountClick = () => {
 .drawer-slide-enter-from,
 .drawer-slide-leave-to {
     transform: translateX(-100%);
+}
+
+.theme-icon-enter-active,
+.theme-icon-leave-active {
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.theme-icon-enter-from {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.6);
+}
+.theme-icon-leave-to {
+    opacity: 0;
+    transform: rotate(60deg) scale(0.6);
 }
 </style>

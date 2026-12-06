@@ -52,7 +52,8 @@
                         </div>
                         <div
                             v-else
-                            class="flex flex-col gap-2 overflow-y-auto h-[calc(100vh-200px)] pb-10"
+                            ref="listRef"
+                            class="flex flex-col gap-2 overflow-y-auto flex-1 min-h-0 pb-4"
                         >
                             <Product
                                 variant="list"
@@ -65,6 +66,51 @@
                                 @canceled="onShipmentCanceled"
                                 @card-click="openAttachmentsModal"
                             />
+                        </div>
+
+                        <!-- Sayfalama (sayfa başına 10 ilan) -->
+                        <div
+                            v-if="!loading && !error && lastPage > 1"
+                            class="shrink-0 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3 px-3 sm:px-0 pb-3 sm:pb-0"
+                        >
+                            <p class="text-xs text-gray-500">
+                                {{ total }} ilandan {{ rangeFrom }}–{{ rangeTo }} arası
+                            </p>
+                            <nav class="flex items-center gap-1" aria-label="Sayfalama">
+                                <button
+                                    type="button"
+                                    class="h-9 w-9 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                                    :disabled="currentPage <= 1"
+                                    aria-label="Önceki sayfa"
+                                    @click="goToPage(currentPage - 1)"
+                                >
+                                    <i class="pi pi-chevron-left text-xs"></i>
+                                </button>
+                                <template v-for="(pg, i) in pageItems" :key="`${pg}-${i}`">
+                                    <span v-if="pg === '…'" class="px-1.5 text-sm text-gray-400">…</span>
+                                    <button
+                                        v-else
+                                        type="button"
+                                        class="h-9 min-w-9 px-2 rounded-lg text-sm font-semibold transition-colors"
+                                        :class="pg === currentPage
+                                            ? 'bg-primary text-white'
+                                            : 'border border-gray-200 text-gray-700 hover:bg-gray-50'"
+                                        :aria-current="pg === currentPage ? 'page' : undefined"
+                                        @click="goToPage(pg)"
+                                    >
+                                        {{ pg }}
+                                    </button>
+                                </template>
+                                <button
+                                    type="button"
+                                    class="h-9 w-9 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                                    :disabled="currentPage >= lastPage"
+                                    aria-label="Sonraki sayfa"
+                                    @click="goToPage(currentPage + 1)"
+                                >
+                                    <i class="pi pi-chevron-right text-xs"></i>
+                                </button>
+                            </nav>
                         </div>
                     </div>
                 </div>
@@ -97,6 +143,38 @@ const loading = ref(true);
 const error = ref(null);
 const shipments = ref([]);
 const selectedStatus = ref('active');
+
+/** Sayfalama: sayfa başına 10 ilan */
+const PAGE_SIZE = 10;
+const currentPage = ref(1);
+const lastPage = ref(1);
+const total = ref(0);
+const listRef = ref(null);
+
+const rangeFrom = computed(() => (total.value ? (currentPage.value - 1) * PAGE_SIZE + 1 : 0));
+const rangeTo = computed(() => Math.min(currentPage.value * PAGE_SIZE, total.value));
+
+/** 1 … 4 5 6 … 12 */
+const pageItems = computed(() => {
+    const last = lastPage.value;
+    const cur = currentPage.value;
+    if (last <= 7) return Array.from({ length: last }, (_, i) => i + 1);
+    const items = [1];
+    const start = Math.max(2, cur - 1);
+    const end = Math.min(last - 1, cur + 1);
+    if (start > 2) items.push('…');
+    for (let i = start; i <= end; i++) items.push(i);
+    if (end < last - 1) items.push('…');
+    items.push(last);
+    return items;
+});
+
+function goToPage(pg) {
+    const target = Math.min(Math.max(1, pg), lastPage.value);
+    if (target === currentPage.value) return;
+    currentPage.value = target;
+    loadShipments();
+}
 /** Sekme başlıklarındaki sayılar — API `status_counts` ile güncellenir */
 const statusCounts = ref({
     active: 0,
@@ -149,12 +227,21 @@ async function loadShipments() {
         loading.value = true;
         error.value = null;
         const res = await api.get(`/shipments/creator/${id}`, {
-            params: { status: selectedStatus.value },
+            params: { status: selectedStatus.value, page: currentPage.value, limit: PAGE_SIZE },
         });
         const content = res.data?.content ?? res.data;
         // Laravel sayfalama: { data: [...], current_page, status_counts, ... } veya düz dizi
         const list = content?.data ?? (Array.isArray(content) ? content : []);
         shipments.value = Array.isArray(list) ? list : [];
+        lastPage.value = Number(content?.last_page) || 1;
+        total.value = Number(content?.total) || shipments.value.length;
+        currentPage.value = Number(content?.current_page) || currentPage.value;
+        // Silme / iptal sonrası boş kalan sayfadan bir öncekine dön
+        if (!shipments.value.length && currentPage.value > 1 && currentPage.value > lastPage.value) {
+            currentPage.value = lastPage.value;
+            return loadShipments();
+        }
+        listRef.value?.scrollTo?.({ top: 0 });
         const sc = content?.status_counts;
         if (sc && typeof sc === 'object') {
             statusCounts.value = {
@@ -177,6 +264,7 @@ function onShipmentCanceled() {
 }
 
 watch(selectedStatus, () => {
+    currentPage.value = 1;
     loadShipments();
 });
 

@@ -1,7 +1,10 @@
 <template>
-    <div class="flex h-full min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden">
-        <!-- Sol: Mesaj Listesi (Mesaj seçilmediğinde görünür) -->
-        <div v-if="!route.params.id" class="flex h-full min-h-0 w-full min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden md:p-4">
+    <div class="flex h-full min-h-0 w-full min-w-0 flex-1 flex-col md:flex-row overflow-hidden">
+        <!-- Sol: kişi listesi (mobilde sohbet açıkken gizli; md+ hep görünür) -->
+        <div
+            class="h-full min-h-0 w-full min-w-0 flex-col overflow-y-auto overflow-x-hidden md:w-80 lg:w-96 md:flex-none md:border-r md:border-gray-200 md:bg-white md:p-3"
+            :class="route.params.id ? 'hidden md:flex' : 'flex flex-1 md:flex-none'"
+        >
             <!-- Mobil: üst bar geri butonu + başlık -->
             <div class="md:hidden flex items-center gap-3 px-1 py-3 pb-4 border-b border-gray-100 shrink-0">
                 <button
@@ -15,10 +18,10 @@
                 <h2 class="text-lg font-semibold text-gray-900 truncate flex-1">Mesajlar</h2>
             </div>
 
-            <h2 class="hidden md:block text-xl sm:text-2xl font-semibold text-gray-900 mb-4 sm:mb-6">
+            <h2 class="hidden md:block text-lg font-semibold text-gray-900 px-1 mb-1">
                 {{ isVehicleOwnerMessages ? 'Yük Sahibi Mesajları' : 'Araç Sahibi Mesajları' }}
             </h2>
-            <p class="hidden md:block text-sm text-gray-500 -mt-3 mb-4 sm:mb-6">
+            <p class="hidden md:block text-xs text-gray-500 px-1 mb-3">
                 {{ isVehicleOwnerMessages ? 'Yük sahipleriyle mesajlaşın.' : 'Araç sahipleriyle mesajlaşın.' }}
             </p>
 
@@ -39,29 +42,35 @@
                 </button>
             </div>
 
-            <div class="flex flex-col gap-5 sm:gap-7 pt-2 md:pt-0">
-                <div
+            <div class="flex flex-col gap-1.5 pt-2 md:pt-0">
+                <button
                     v-for="message in displayMessages"
                     :key="message.rowKey ?? `${message.id}-${message.shipmentId ?? 'none'}`"
+                    type="button"
                     :class="[
-                        'group relative w-full rounded-2xl  cursor-pointer transition-all duration-200',
-                        'bg-white border border-gray-300 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5',
-                        'active:scale-[0.99] sm:active:scale-100',
-                        message.isRead ? 'opacity-75' : 'opacity-100'
+                        'group relative w-full text-left rounded-xl border px-3 py-3 cursor-pointer transition-colors',
+                        isActiveRow(message)
+                            ? 'border-primary/40 bg-primary/10'
+                            : 'border-transparent hover:border-gray-200 hover:bg-gray-50',
                     ]"
                     @click="openMessageDetail(message)"
                 >
-                    <div
-                        v-if="message.shipmentRoute"
-                        class="absolute right-2 -top-3 z-1 max-w-[62%] rounded-md bg-primary px-2 py-1 text-[10px] font-semibold text-white shadow-sm truncate"
-                        :title="message.shipmentRoute"
-                    >
-                        {{ message.shipmentRoute }}
-                    </div>
-                    <div class="flex items-center gap-4 p-4 sm:p-5">
+                    <div class="flex items-center gap-3">
                         <div class="relative shrink-0">
-                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden bg-primary/10 text-primary flex items-center justify-center ring-2 ring-gray-100 group-hover:ring-primary/20 transition-all font-semibold text-sm sm:text-base">
-                                <span>{{ getInitials(message.name) }}</span>
+                            <img
+                                v-if="message.avatarUrl"
+                                :src="message.avatarUrl"
+                                :alt="message.name"
+                                class="w-11 h-11 rounded-full object-cover ring-2 ring-primary/15"
+                                loading="lazy"
+                                referrerpolicy="no-referrer"
+                                @error="message.avatarUrl = null"
+                            />
+                            <div
+                                v-else
+                                class="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-sm"
+                            >
+                                {{ getInitials(message.name) }}
                             </div>
                             <span
                                 v-if="!message.isRead"
@@ -70,46 +79,25 @@
                             />
                         </div>
                         <div class="flex-1 min-w-0">
-                            <div class="flex items-baseline justify-between gap-2 mb-0.5">
-                                <h3
-                                    :class="[
-                                        'text-sm sm:text-base font-semibold truncate',
-                                        message.isRead ? 'text-gray-600' : 'text-gray-900'
-                                    ]"
-                                >
+                            <div class="flex items-baseline justify-between gap-2">
+                                <h3 :class="['text-sm truncate', message.isRead ? 'font-medium text-gray-700' : 'font-semibold text-gray-900']">
                                     {{ message.name }}
                                 </h3>
-                                <span :class="['text-xs shrink-0', message.isRead ? 'text-gray-400' : 'text-gray-500']">
-                                    {{ message.time }}
-                                </span>
+                                <span class="text-[11px] shrink-0 text-gray-400">{{ message.time }}</span>
                             </div>
                             <p
-                                :class="[
-                                    'text-sm leading-snug line-clamp-2',
-                                    message.isRead ? 'text-gray-500' : 'text-gray-700'
-                                ]"
+                                v-if="message.shipmentRoute"
+                                class="text-[11px] font-semibold text-primary truncate"
+                                :title="message.shipmentRoute"
                             >
+                                {{ message.shipmentRoute }}
+                            </p>
+                            <p :class="['text-xs truncate mt-0.5', message.isRead ? 'text-gray-500' : 'text-gray-800 font-medium']">
                                 {{ message.lastMessage || 'Mesaj yok' }}
                             </p>
                         </div>
-                        <div class="shrink-0">
-                            <img
-                                v-if="message.avatarUrl"
-                                :src="message.avatarUrl"
-                                :alt="message.name"
-                                class="h-10 w-10 rounded-full object-cover ring-2 ring-primary/15"
-                                loading="lazy"
-                                referrerpolicy="no-referrer"
-                                @error="message.avatarUrl = null"
-                            />
-                            <i
-                                v-else
-                                class="pi pi-chevron-right text-gray-300 group-hover:text-primary text-sm transition-colors"
-                                aria-hidden="true"
-                            ></i>
-                        </div>
                     </div>
-                </div>
+                </button>
                 <p
                     v-if="!displayMessages.length"
                     class="text-sm text-gray-500 py-12 text-center rounded-2xl bg-gray-50/80 border border-dashed border-gray-200"
@@ -119,7 +107,7 @@
             </div>
         </div>
 
-        <!-- Mesaj Detayı ve Yazma Alanı (Mesaj seçildiğinde tam ekran) -->
+        <!-- Sağ: seçilen kişinin mesajları (mobilde tam ekran) -->
         <div
             v-if="route.params.id && selectedMessage"
             class="flex h-full min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden"
@@ -129,7 +117,7 @@
                 <button
                     type="button"
                     @click="goBackToMessages"
-                    class="flex items-center justify-center min-w-[44px] min-h-[44px] w-10 h-10 rounded-full hover:bg-gray-100 active:bg-gray-200 transition-colors touch-manipulation"
+                    class="md:hidden flex items-center justify-center min-w-[44px] min-h-[44px] w-10 h-10 rounded-full hover:bg-gray-100 active:bg-gray-200 transition-colors touch-manipulation"
                     title="Geri"
                     aria-label="Mesaj listesine dön"
                 >
@@ -285,6 +273,24 @@
             </div>
         </div>
 
+        <!-- Sağ: kimse seçilmemişken boş kutu (yalnızca md+) -->
+        <div
+            v-else
+            class="hidden md:flex h-full min-h-0 flex-1 min-w-0 flex-col items-center justify-center gap-3 bg-gray-50 px-6 text-center"
+        >
+            <template v-if="route.params.id">
+                <i class="pi pi-spin pi-spinner text-2xl text-primary"></i>
+                <p class="text-sm text-gray-500">Sohbet yükleniyor...</p>
+            </template>
+            <template v-else>
+                <span class="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <i class="pi pi-comments text-2xl"></i>
+                </span>
+                <p class="text-base font-semibold text-gray-800">Bir sohbet seçin</p>
+                <p class="text-sm text-gray-500 max-w-xs">Soldaki listeden bir kişiye tıklayın, mesajları burada görüntülensin.</p>
+            </template>
+        </div>
+
         <!-- Teklif Ver modal (sadece araç sahibi sayfasında) -->
         <Teleport to="body">
             <TeklifVerModal
@@ -435,6 +441,14 @@ const openMessageDetail = (message) => {
     }
     router.push({ path: `${props.basePath}/${message.id}`, query });
 };
+
+/** Listede açık olan sohbet vurgulanır */
+function isActiveRow(message) {
+    if (!route.params.id || Number(message?.id) !== Number(route.params.id)) return false;
+    const qs = route.query?.shipment_id;
+    if (qs == null) return true;
+    return Number(message?.shipmentId) === Number(qs);
+}
 
 const goBackToMessages = () => {
     router.push(props.basePath);

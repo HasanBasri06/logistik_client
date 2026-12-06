@@ -4,7 +4,7 @@
         <div class="flex-1 min-h-0 flex flex-col overflow-hidden w-full">
             <div class="flex flex-row w-full flex-1 min-h-0 overflow-hidden bg-gray-50">
                 <CargoOwner />
-                <div class="flex h-full md:h-[calc(100vh-150px)] min-h-0 min-w-0 flex-1 flex-col overflow-hidden border border-gray-200 md:mt-3 md:rounded-md">
+                <div class="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white">
                     <!-- Sayfa yolu: içerik alanının en üstünde -->
                     <AccountBreadcrumb class="mb-4 shrink-0 px-4 pt-4 sm:px-6" />
                     <p v-if="messagesLoading" class="text-sm text-gray-500 p-4">Mesajlar yükleniyor...</p>

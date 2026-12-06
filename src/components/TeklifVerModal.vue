@@ -1,6 +1,6 @@
 <template>
     <div
-        class="fixed inset-0 z-50 flex"
+        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
         aria-modal="true"
         role="dialog"
         aria-labelledby="teklif-modal-title"
@@ -11,8 +11,25 @@
             @click="$emit('close')"
         />
         <div
-            class="relative left-0 top-0 bottom-0 w-full max-w-md bg-white shadow-xl overflow-y-auto flex flex-col z-10"
+            class="relative w-full sm:max-w-4xl max-h-[92vh] rounded-t-2xl sm:rounded-2xl bg-white shadow-2xl overflow-y-auto overscroll-contain flex flex-col z-10"
         >
+            <!-- Dekor: nokta deseni + renkli ışıltılar + kesik rota çizgisi (içeriğin arkasında) -->
+            <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden="true">
+                <div class="offer-dots absolute inset-0"></div>
+                <div class="absolute -top-28 -right-20 h-72 w-72 rounded-full bg-primary/15 blur-3xl"></div>
+                <div class="absolute top-1/3 -left-24 h-64 w-64 rounded-full bg-secondary/10 blur-3xl"></div>
+                <div class="absolute -bottom-24 right-1/4 h-56 w-56 rounded-full bg-primary/10 blur-3xl"></div>
+                <svg class="absolute right-4 top-12 h-36 w-60 text-primary/20 sm:right-10" viewBox="0 0 260 160" fill="none">
+                    <path d="M12 140 C 80 140, 60 34, 140 44 S 226 22, 248 14" stroke="currentColor" stroke-width="3" stroke-dasharray="8 10" stroke-linecap="round" />
+                    <circle cx="12" cy="140" r="7" fill="currentColor" />
+                    <circle cx="248" cy="14" r="7" fill="currentColor" />
+                </svg>
+                <svg class="absolute -bottom-6 -left-6 h-40 w-40 text-secondary/10" viewBox="0 0 100 100" fill="none">
+                    <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="2" />
+                    <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2" />
+                    <circle cx="50" cy="50" r="18" stroke="currentColor" stroke-width="2" />
+                </svg>
+            </div>
             <div class="p-6 shrink-0 relative">
                 <div class="flex items-center justify-between mb-4">
                     <h2 id="teklif-modal-title" class="text-lg font-semibold text-gray-900">Teklif Ver</h2>
@@ -27,7 +44,9 @@
                         </svg>
                     </button>
                 </div>
-                <h2 class="text-md font-semibold text-gray-800 mb-2">Araçlarım</h2>
+                <div class="md:grid md:grid-cols-2 md:gap-6">
+                <div>
+                <h2 class="text-md font-semibold text-gray-800 mb-2">Aracını seç</h2>
                 <div class="rounded-xl bg-gray-50 overflow-hidden mb-5">
                     <p v-if="teklifCarsError" class="px-4 py-3 text-sm text-red-600">{{ teklifCarsError }}</p>
                     <div v-else-if="teklifCarsLoading" class="flex items-center justify-center py-10">
@@ -45,7 +64,7 @@
                             :touch-drag="true"
                             @slide-end="onTeklifCarouselSlideEnd"
                         >
-                            <Slide v-for="car in teklifCars" :key="car.id">
+                            <Slide v-for="car in teklifCars" :key="car.key ?? car.id">
                                 <div class="flex flex-col items-center p-3">
                                     <img
                                         :src="getTeklifCarImageUrl(car)"
@@ -53,7 +72,12 @@
                                         class="h-40 w-full object-contain"
                                         @error="($e) => ($e.target.src = '')"
                                     />
-                                    <span class="mt-2 text-sm font-medium text-gray-800">{{ car.name }}</span>
+                                    <span class="mt-2 text-sm font-semibold text-gray-900">{{ car.name }}</span>
+                                    <span v-if="car.carDetail?.value" class="text-xs text-gray-500">{{ car.carDetail.value }}</span>
+                                    <span
+                                        v-if="car.plate"
+                                        class="mt-1 inline-flex items-center rounded-md border border-gray-300 bg-white px-2 py-0.5 text-xs font-bold tracking-wider text-gray-800"
+                                    >{{ car.plate }}</span>
                                 </div>
                             </Slide>
                         </Carousel>
@@ -80,7 +104,7 @@
                         <div class="flex justify-center gap-2 pb-2">
                             <button
                                 v-for="(car, idx) in teklifCars"
-                                :key="car.id"
+                                :key="car.key ?? car.id"
                                 type="button"
                                 class="w-2.5 h-2.5 rounded-full transition-all shrink-0"
                                 :class="idx === teklifActiveCarIndex ? 'bg-primary scale-125' : 'bg-gray-300 hover:bg-gray-400'"
@@ -118,24 +142,51 @@
                         </div>
                     </div>
                 </div>
+                </div>
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Mesaj (isteğe bağlı)</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Mesajın (isteğe bağlı)</label>
                         <textarea
                             v-model="teklifMessage"
                             rows="3"
-                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 max-h-32 min-h-32 focus:ring-primary focus:border-primary"
-                            placeholder="Teklifinizle birlikte göndermek istediğiniz not..."
+                            :maxlength="MESSAGE_MAX_LENGTH"
+                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 max-h-32 min-h-24 focus:ring-primary focus:border-primary"
+                            placeholder="Yük sahibine iletmek istediğin mesaj…"
                         />
+                        <p class="mt-1 flex justify-between text-[11px] text-gray-400">
+                            <span><i class="pi pi-comments text-[10px]"></i> Mesajın teklifle birlikte Mesajlarım'a da düşer.</span>
+                            <span>{{ teklifMessage.length }}/{{ MESSAGE_MAX_LENGTH }}</span>
+                        </p>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Fiyat (₺)</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Teklifin</label>
+                        <template v-if="ilanFiyati > 0">
+                            <p class="mb-2 text-xs text-gray-500">
+                                İlan fiyatı: <span class="font-semibold text-gray-800">{{ formatTl(ilanFiyati) }}</span>
+                            </p>
+                            <div class="grid grid-cols-3 gap-2 mb-2">
+                                <button
+                                    v-for="opt in fiyatSecenekleri"
+                                    :key="opt.pct"
+                                    type="button"
+                                    class="rounded-xl border-2 px-2 py-2.5 text-center transition-all cursor-pointer"
+                                    :class="seciliYuzde === opt.pct
+                                        ? 'border-primary bg-primary/10'
+                                        : 'border-gray-200 hover:border-primary/50 hover:bg-primary/5'"
+                                    @click="yuzdeSec(opt)"
+                                >
+                                    <span class="block text-[11px] font-semibold" :class="seciliYuzde === opt.pct ? 'text-primary' : 'text-gray-500'">-%{{ opt.pct }}</span>
+                                    <span class="block text-sm font-bold text-gray-900">{{ formatTl(opt.price) }}</span>
+                                </button>
+                            </div>
+                            <p class="mb-1 text-xs text-gray-500">ya da kendi teklifini yaz:</p>
+                        </template>
                         <input
                             v-model="teklifFiyatRaw"
                             type="text"
                             inputmode="numeric"
                             class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-primary focus:border-primary"
-                            placeholder="0"
+                            :placeholder="ilanFiyati > 0 ? 'Kendi teklifin (₺)' : 'Teklif tutarı (₺)'"
                             @input="onTeklifFiyatInput"
                         />
                         <p v-if="teklifFiyatFormatted" class="mt-1 text-sm text-gray-500">Tutar: {{ teklifFiyatFormatted }}</p>
@@ -149,6 +200,7 @@
                     >
                         {{ teklifSubmitLoading ? 'Gönderiliyor...' : 'Teklif Ver' }}
                     </button>
+                </div>
                 </div>
 
                 <!-- Araç Ekleme (ilan detayında inline modal) -->
@@ -289,6 +341,7 @@ import { createUserCar } from '@/lib/userCarApi';
 import { useAuthStore } from '@/stores/auth';
 import { useMessageStore } from '@/stores/message';
 import { toast } from 'vue-sonner';
+import { MESSAGE_MAX_LENGTH } from '@/lib/message-limits';
 
 const props = defineProps({
     slug: { type: String, default: '' },
@@ -329,6 +382,34 @@ function onTeklifFiyatInput(e) {
     if (e.target) e.target.value = v;
 }
 
+/** İlan fiyatı: API "15.000,00 ₺" / "Fiyat görüşülecektir" ya da sayı döndürebilir */
+const ilanFiyati = computed(() => {
+    const raw = props.shipment?.price;
+    if (typeof raw === 'number') return raw > 0 ? raw : 0;
+    const str = String(raw ?? '').replace(/[^\d,.]/g, '');
+    if (!str) return 0;
+    const n = parseFloat(str.replace(/\./g, '').replace(',', '.'));
+    return Number.isFinite(n) && n > 0 ? n : 0;
+});
+
+/** Hazır teklifler: ilan fiyatının %5 / %10 / %15 altı (50 ₺'ye yuvarlı) */
+const fiyatSecenekleri = computed(() =>
+    [5, 10, 15].map((pct) => ({ pct, price: Math.round((ilanFiyati.value * (1 - pct / 100)) / 50) * 50 }))
+);
+
+const seciliYuzde = computed(() => {
+    const v = parseInt(teklifFiyatRaw.value, 10);
+    return fiyatSecenekleri.value.find((o) => o.price === v)?.pct ?? null;
+});
+
+function yuzdeSec(opt) {
+    teklifFiyatRaw.value = String(opt.price);
+}
+
+function formatTl(v) {
+    return `${Number(v).toLocaleString('tr-TR', { maximumFractionDigits: 0 })} ₺`;
+}
+
 const teklifFiyatFormatted = computed(() => {
     const raw = teklifFiyatRaw.value;
     if (!raw) return '';
@@ -349,8 +430,8 @@ const teklifSeciliAracLabel = computed(() => {
     if (!row) row = details[0] ?? car.carDetail ?? car.car_detail;
     const detailVal = row?.value ?? row?.name ?? '';
     const d = String(detailVal).trim();
-    if (!d) return name || '—';
-    return `${name} ${d}`.trim() || '—';
+    const label = (d ? `${name} · ${d}` : name).trim();
+    return [label, car.plate].filter(Boolean).join(' · ') || '—';
 });
 
 const teklifAracIlanUyumlu = computed(() => {
@@ -583,10 +664,16 @@ async function onTeklifVerClick() {
             user_car_id: selectedCar?.userCarId ?? null,
             price,
         });
+        // Yazılan mesaj Mesajlarım'daki sohbete de normal mesaj olarak düşsün
+        const note = teklifMessage.value?.trim();
+        const receiverId = props.shipment?.creater_id ?? props.shipment?.creator?.id;
+        if (note && receiverId) {
+            const res = await messageStore.createMessage({ shipment_id: shipmentId, receiver_id: receiverId, message: note });
+            if (!res.success) toast.error('Teklif gönderildi ancak mesajın iletilemedi.', { description: res.error });
+        }
         teklifMessage.value = '';
         teklifFiyatRaw.value = '';
         toast.success('Teklifiniz başarıyla gönderildi.', { description: 'Teklif Verildi', duration: 5000 });
-        const receiverId = props.shipment?.creater_id ?? props.shipment?.creator?.id;
 
         emit('close');
         emit('success');
@@ -608,8 +695,17 @@ async function fetchTeklifCars() {
             const car = uc?.car ?? uc;
             const carDetail = uc?.carDetail ?? uc?.car_detail;
             if (!car) return null;
+            // Kullanıcının kendi aracı: yalnızca o aracın detayı (katalogdaki tüm detaylar değil)
             // userCarId: teklifte seçilen kendi aracı (kabul edilince iş bu araca bağlanır)
-            return { ...car, carDetail, userCarId: uc?.car ? uc.id : null };
+            const own = uc?.car ? carDetail ?? null : null;
+            return {
+                ...car,
+                details: own ? [own] : uc?.car ? [] : car.details ?? [],
+                carDetail: own ?? carDetail,
+                userCarId: uc?.car ? uc.id : null,
+                plate: uc?.car ? uc.plate ?? null : null,
+                key: uc?.car ? `uc-${uc.id}` : `car-${car.id}`,
+            };
         }).filter(Boolean);
         teklifActiveCarIndex.value = 0;
         initTeklifDetailDefaultsForAllCars();
@@ -625,3 +721,13 @@ watch(() => props.slug, (slug) => {
     if (slug && !teklifCars.value.length) fetchTeklifCars();
 }, { immediate: true });
 </script>
+
+<style scoped>
+/* Teklif Ver modalı: arka plandaki nokta deseni (yukarıdan aşağı silikleşir) */
+.offer-dots {
+    background-image: radial-gradient(rgba(0, 160, 174, 0.22) 1.2px, transparent 1.2px);
+    background-size: 18px 18px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+}
+</style>

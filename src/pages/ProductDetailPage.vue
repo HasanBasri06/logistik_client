@@ -144,7 +144,7 @@
                                 <div
                                     v-for="u in closeUsersList"
                                     :key="u.id"
-                                    class="snap-start shrink-0 w-full sm:w-[calc((100%-0.75rem)/2)] flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/50 p-4 hover:border-primary/30 hover:bg-primary/5 transition-colors"
+                                    class="snap-start shrink-0 w-full sm:w-[calc((100%-0.75rem)/2)] lg:w-[calc((100%-1.5rem)/3)] flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/50 p-4 hover:border-primary/30 hover:bg-primary/5 transition-colors"
                                 >
                                     <span
                                         class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary"
@@ -233,7 +233,8 @@
                     <template v-else-if="shipment">
                         <!-- İlan sahibi için teklifler kartı secondary renkle vurgulanır -->
                         <section
-                            class="rounded-2xl bg-white overflow-hidden"
+                            id="teklifler"
+                            class="rounded-2xl bg-white overflow-hidden scroll-mt-24"
                             :class="isCreator
                                 ? 'border-2 border-secondary shadow-lg shadow-secondary/15 ring-4 ring-secondary/10'
                                 : 'border border-gray-200 shadow-sm'"
@@ -293,10 +294,11 @@
                                         <p class="text-sm text-gray-500 mt-1">Teklifler burada listelenecek.</p>
                                     </div>
                                 </template>
-                                <div v-else class="flex flex-col gap-4">
+                                <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
                                     <RequestCard
                                         v-for="req in (shipment?.requests || [])"
                                         :key="req?.id ?? req?.created_at"
+                                        class="h-full"
                                         :request="req"
                                         :show-accept-button="isCreator && canAcceptOffers"
                                         :accept-loading="acceptOfferLoadingId === req?.id"
@@ -632,6 +634,7 @@ import CargoOwner from '@/components/CargoOwner.vue';
 import RequestCard from '@/components/RequestCard.vue';
 import { onMounted, onBeforeUnmount, ref, computed, watch, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { showNotFound } from '@/lib/not-found';
 import api from '@/api';
 import { useMessageStore } from '@/stores/message';
 import { useAuthStore } from '@/stores/auth';
@@ -787,6 +790,12 @@ const loadShipment = async () => {
         const data = res.data?.content ?? res.data;
         shipment.value = data?.shipment ?? data ?? null;
     } catch (err) {
+        // İlan yok (silinmiş / yanlış bağlantı): 404 sayfası
+        if (err?.response?.status === 404) {
+            shipment.value = null;
+            showNotFound(router, route);
+            return;
+        }
         console.error(err);
         error.value = err?.response?.data?.message ?? err?.message ?? 'İlan yüklenemedi.';
         shipment.value = null;
@@ -906,7 +915,7 @@ const explanationText = computed(() => {
 const closeUsersList = ref([]);
 const closeUsersLoading = ref(false);
 
-/** Yakındaki sürücüler karuseli: dar ekranda 1, sm+ 2 kart; ok, nokta ve sürükleme ile kayar */
+/** Yakındaki sürücüler karuseli: dar ekranda 1, sm+ 2, lg+ 3 kart; ok, nokta ve sürükleme ile kayar */
 const driverTrackRef = ref(null);
 const driverPage = ref(0);
 const driverPerView = ref(1);
@@ -914,6 +923,7 @@ const driverDragging = ref(false);
 let driverDrag = null;
 let driverDragMoved = false;
 let driverMedia = null;
+let driverMediaLg = null;
 
 const driverPageCount = computed(() =>
     Math.max(1, closeUsersList.value.length - driverPerView.value + 1)
@@ -982,18 +992,21 @@ function onDriverClickCapture(e) {
 }
 
 function updateDriverPerView() {
-    driverPerView.value = driverMedia?.matches ? 2 : 1;
+    driverPerView.value = driverMediaLg?.matches ? 3 : driverMedia?.matches ? 2 : 1;
     nextTick(onDriverScroll);
 }
 
 onMounted(() => {
     driverMedia = window.matchMedia('(min-width: 640px)');
+    driverMediaLg = window.matchMedia('(min-width: 1024px)');
     updateDriverPerView();
     driverMedia.addEventListener('change', updateDriverPerView);
+    driverMediaLg.addEventListener('change', updateDriverPerView);
 });
 
 onBeforeUnmount(() => {
     driverMedia?.removeEventListener('change', updateDriverPerView);
+    driverMediaLg?.removeEventListener('change', updateDriverPerView);
 });
 
 watch(closeUsersList, () => {
@@ -1163,13 +1176,26 @@ usePusherMessages(computed(() => authStore.user?.id), {
     },
 });
 
+/** Bildirimden gelindiyse (#teklifler) teklifler bölümüne kaydır */
+async function scrollToOffersIfRequested() {
+    if (route.hash !== '#teklifler') return;
+    await nextTick();
+    document.getElementById('teklifler')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+watch(
+    () => route.hash,
+    () => void scrollToOffersIfRequested()
+);
+
 onMounted(async () => {
     await loadShipment();
+    void scrollToOffersIfRequested();
     if (authStore.isAuthenticated) fetchCloseUsers();
 });
 
 watch(slug, async () => {
     await loadShipment();
+    void scrollToOffersIfRequested();
     if (authStore.isAuthenticated) fetchCloseUsers();
 });
 </script>

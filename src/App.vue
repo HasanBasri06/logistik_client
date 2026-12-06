@@ -11,6 +11,8 @@
     <component :is="layout">
       <RouterView></RouterView>
     </component>
+    <!-- Yük sahibine gelen teklif bildirimleri (sağ üst) -->
+    <OfferNotificationStack v-if="authStore.isAuthenticated && authStore.user?.type === 'cargo_owner'" />
   </div>
   <!-- Konum izni reddedildi — alttan sheet, izin verilene kadar kapatılamaz -->
   <Teleport to="body">
@@ -99,12 +101,24 @@ import { useLocationStore } from './stores/location';
 import { useAuthStore } from './stores/auth';
 import { usePostStore } from './stores/post';
 import { useJobAssignedRedirect } from './composables/useJobAssignedRedirect';
+import { setDarkAllowed } from './composables/useTheme';
+import { useOfferAlerts } from './composables/useOfferAlerts';
+import OfferNotificationStack from './components/OfferNotificationStack.vue';
 
 const route = useRoute();
 const authStore = useAuthStore();
+
+// Karanlık mod yalnızca giriş yapılmışken ve giriş gerektiren sayfalarda; diğer sayfalar hep açık tema
+watch(
+  () => [route.meta?.requiresAuth === true, authStore.isAuthenticated],
+  ([authPage, loggedIn]) => setDarkAllowed(authPage && loggedIn),
+  { immediate: true }
+);
 const postStore = usePostStore();
 // Araç sahibi: iş kendisine verildiğinde (Hemen Al) hangi sayfadaysa panele / aktif iş ekranına geçer
 useJobAssignedRedirect();
+// Yük sahibine yeni / güncellenen teklif: ses + sağ üst bildirim
+useOfferAlerts();
 const locationStore = useLocationStore();
 const { locationDeniedModalOpen, locationErrorCode } = storeToRefs(locationStore);
 const { retryLocationAfterSettings } = locationStore;

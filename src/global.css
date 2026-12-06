@@ -219,3 +219,462 @@ body .mask .tour-focus-container {
 @media (prefers-reduced-motion: reduce) {
     .cp-shake { animation: none; }
 }
+
+/* Sayfa arka plan deseni (ilan detayı vb.): turkuaz nokta ızgarası, sayfa boyunca kayar */
+.tb-pattern-dots {
+    background-image: radial-gradient(rgba(0, 160, 174, 0.14) 1.2px, transparent 1.2px);
+    background-size: 20px 20px;
+}
+
+/* ==========================================================================
+ * Karanlık mod (html.dark) — yalnızca giriş yapılmış, giriş gerektiren sayfalarda açılır
+ * (bkz. src/composables/useTheme.js). Bileşenlere tek tek `dark:` yazmak yerine Tailwind v4'ün
+ * renk değişkenleri burada çevrilir:
+ *   - gri / slate 50–700 ters çevrilir (açık zemin → koyu zemin, koyu metin → açık metin)
+ *   - gri / slate 800–950 koyu kalır (modal arka planları, koyu rozetler); bu tonlardaki METİN açılır
+ *   - beyaz zeminler koyu yüzeye döner; `text-white` beyaz kalır (renkli düğmeler)
+ *   - renkli 50/100/200 tonları (uyarı kutuları vb.) koyu renkli tona, 700–900 metinleri açık tona döner
+ * Katmansız (unlayered) kurallar Tailwind'in @layer utilities kurallarını ezer.
+ * ========================================================================== */
+html.dark {
+    color-scheme: dark;
+    --dark-surface: #111827;
+    --dark-surface-2: #0b0f19;
+    --color-gray-50: #0b0f19;
+    --color-gray-100: #1a2130;
+    --color-gray-200: #263042;
+    --color-gray-300: #374151;
+    --color-gray-400: #6b7280;
+    --color-gray-500: #9ca3af;
+    --color-gray-600: #b4bac4;
+    --color-gray-700: #d1d5db;
+    --color-slate-50: #0b0f19;
+    --color-slate-100: #1a2130;
+    --color-slate-200: #263042;
+    --color-slate-300: #374151;
+    --color-slate-400: #6b7280;
+    --color-slate-500: #9ca3af;
+    --color-slate-600: #b4bac4;
+    --color-slate-700: #d1d5db;
+    --color-zinc-50: #0b0f19;
+    --color-zinc-100: #1a2130;
+    --color-zinc-200: #263042;
+    --color-zinc-300: #374151;
+    --color-zinc-400: #6b7280;
+    --color-zinc-500: #9ca3af;
+    --color-zinc-600: #b4bac4;
+    --color-zinc-700: #d1d5db;
+    --color-neutral-50: #0b0f19;
+    --color-neutral-100: #1a2130;
+    --color-neutral-200: #263042;
+    --color-neutral-300: #374151;
+    --color-neutral-400: #6b7280;
+    --color-neutral-500: #9ca3af;
+    --color-neutral-600: #b4bac4;
+    --color-neutral-700: #d1d5db;
+    --color-stone-50: #0b0f19;
+    --color-stone-100: #1a2130;
+    --color-stone-200: #263042;
+    --color-stone-300: #374151;
+    --color-stone-400: #6b7280;
+    --color-stone-500: #9ca3af;
+    --color-stone-600: #b4bac4;
+    --color-stone-700: #d1d5db;
+    --color-red-50: color-mix(in oklab, var(--color-red-500) 12%, #111827);
+    --color-red-100: color-mix(in oklab, var(--color-red-500) 20%, #111827);
+    --color-red-200: color-mix(in oklab, var(--color-red-500) 32%, #111827);
+    --color-orange-50: color-mix(in oklab, var(--color-orange-500) 12%, #111827);
+    --color-orange-100: color-mix(in oklab, var(--color-orange-500) 20%, #111827);
+    --color-orange-200: color-mix(in oklab, var(--color-orange-500) 32%, #111827);
+    --color-amber-50: color-mix(in oklab, var(--color-amber-500) 12%, #111827);
+    --color-amber-100: color-mix(in oklab, var(--color-amber-500) 20%, #111827);
+    --color-amber-200: color-mix(in oklab, var(--color-amber-500) 32%, #111827);
+    --color-yellow-50: color-mix(in oklab, var(--color-yellow-500) 12%, #111827);
+    --color-yellow-100: color-mix(in oklab, var(--color-yellow-500) 20%, #111827);
+    --color-yellow-200: color-mix(in oklab, var(--color-yellow-500) 32%, #111827);
+    --color-lime-50: color-mix(in oklab, var(--color-lime-500) 12%, #111827);
+    --color-lime-100: color-mix(in oklab, var(--color-lime-500) 20%, #111827);
+    --color-lime-200: color-mix(in oklab, var(--color-lime-500) 32%, #111827);
+    --color-green-50: color-mix(in oklab, var(--color-green-500) 12%, #111827);
+    --color-green-100: color-mix(in oklab, var(--color-green-500) 20%, #111827);
+    --color-green-200: color-mix(in oklab, var(--color-green-500) 32%, #111827);
+    --color-emerald-50: color-mix(in oklab, var(--color-emerald-500) 12%, #111827);
+    --color-emerald-100: color-mix(in oklab, var(--color-emerald-500) 20%, #111827);
+    --color-emerald-200: color-mix(in oklab, var(--color-emerald-500) 32%, #111827);
+    --color-teal-50: color-mix(in oklab, var(--color-teal-500) 12%, #111827);
+    --color-teal-100: color-mix(in oklab, var(--color-teal-500) 20%, #111827);
+    --color-teal-200: color-mix(in oklab, var(--color-teal-500) 32%, #111827);
+    --color-cyan-50: color-mix(in oklab, var(--color-cyan-500) 12%, #111827);
+    --color-cyan-100: color-mix(in oklab, var(--color-cyan-500) 20%, #111827);
+    --color-cyan-200: color-mix(in oklab, var(--color-cyan-500) 32%, #111827);
+    --color-sky-50: color-mix(in oklab, var(--color-sky-500) 12%, #111827);
+    --color-sky-100: color-mix(in oklab, var(--color-sky-500) 20%, #111827);
+    --color-sky-200: color-mix(in oklab, var(--color-sky-500) 32%, #111827);
+    --color-blue-50: color-mix(in oklab, var(--color-blue-500) 12%, #111827);
+    --color-blue-100: color-mix(in oklab, var(--color-blue-500) 20%, #111827);
+    --color-blue-200: color-mix(in oklab, var(--color-blue-500) 32%, #111827);
+    --color-indigo-50: color-mix(in oklab, var(--color-indigo-500) 12%, #111827);
+    --color-indigo-100: color-mix(in oklab, var(--color-indigo-500) 20%, #111827);
+    --color-indigo-200: color-mix(in oklab, var(--color-indigo-500) 32%, #111827);
+    --color-violet-50: color-mix(in oklab, var(--color-violet-500) 12%, #111827);
+    --color-violet-100: color-mix(in oklab, var(--color-violet-500) 20%, #111827);
+    --color-violet-200: color-mix(in oklab, var(--color-violet-500) 32%, #111827);
+    --color-purple-50: color-mix(in oklab, var(--color-purple-500) 12%, #111827);
+    --color-purple-100: color-mix(in oklab, var(--color-purple-500) 20%, #111827);
+    --color-purple-200: color-mix(in oklab, var(--color-purple-500) 32%, #111827);
+    --color-fuchsia-50: color-mix(in oklab, var(--color-fuchsia-500) 12%, #111827);
+    --color-fuchsia-100: color-mix(in oklab, var(--color-fuchsia-500) 20%, #111827);
+    --color-fuchsia-200: color-mix(in oklab, var(--color-fuchsia-500) 32%, #111827);
+    --color-pink-50: color-mix(in oklab, var(--color-pink-500) 12%, #111827);
+    --color-pink-100: color-mix(in oklab, var(--color-pink-500) 20%, #111827);
+    --color-pink-200: color-mix(in oklab, var(--color-pink-500) 32%, #111827);
+    --color-rose-50: color-mix(in oklab, var(--color-rose-500) 12%, #111827);
+    --color-rose-100: color-mix(in oklab, var(--color-rose-500) 20%, #111827);
+    --color-rose-200: color-mix(in oklab, var(--color-rose-500) 32%, #111827);
+}
+
+html.dark body {
+    background-color: var(--dark-surface-2);
+    color: #e5e7eb;
+}
+
+/* Beyaz zeminler → koyu yüzey (opaklıklı türevleri de) */
+html.dark .bg-white,
+html.dark .hover\:bg-white:hover,
+html.dark .focus\:bg-white:focus {
+    background-color: var(--dark-surface);
+}
+/* Ekran boyutuna bağlı türevler (ör. sol menü md:bg-white) */
+@media (width >= 40rem) {
+    html.dark .sm\:bg-white {
+        background-color: var(--dark-surface);
+    }
+}
+@media (width >= 48rem) {
+    html.dark .md\:bg-white {
+        background-color: var(--dark-surface);
+    }
+}
+@media (width >= 64rem) {
+    html.dark .lg\:bg-white {
+        background-color: var(--dark-surface);
+    }
+}
+@media (width >= 80rem) {
+    html.dark .xl\:bg-white {
+        background-color: var(--dark-surface);
+    }
+}
+html.dark [class*="bg-white/"] {
+    background-color: color-mix(in oklab, var(--dark-surface) 92%, transparent);
+}
+html.dark .from-white {
+    --tw-gradient-from: var(--dark-surface);
+}
+html.dark .via-white {
+    --tw-gradient-via: var(--dark-surface);
+}
+html.dark .to-white {
+    --tw-gradient-to: var(--dark-surface);
+}
+html.dark .border-white {
+    border-color: var(--dark-surface);
+}
+html.dark .ring-white {
+    --tw-ring-color: var(--dark-surface);
+}
+
+/* Koyu gri tonlardaki metin / kenarlık açılır (zeminleri koyu kalır) */
+html.dark .text-gray-800,
+html.dark .hover\:text-gray-800:hover,
+html.dark .group:hover .group-hover\:text-gray-800 {
+    color: #e5e7eb;
+}
+html.dark .text-gray-900,
+html.dark .hover\:text-gray-900:hover,
+html.dark .group:hover .group-hover\:text-gray-900 {
+    color: #f3f4f6;
+}
+html.dark .text-gray-950,
+html.dark .hover\:text-gray-950:hover,
+html.dark .group:hover .group-hover\:text-gray-950 {
+    color: #f9fafb;
+}
+html.dark .border-gray-800,
+html.dark .border-gray-900 {
+    border-color: #374151;
+}
+html.dark .text-slate-800,
+html.dark .hover\:text-slate-800:hover,
+html.dark .group:hover .group-hover\:text-slate-800 {
+    color: #e5e7eb;
+}
+html.dark .text-slate-900,
+html.dark .hover\:text-slate-900:hover,
+html.dark .group:hover .group-hover\:text-slate-900 {
+    color: #f3f4f6;
+}
+html.dark .text-slate-950,
+html.dark .hover\:text-slate-950:hover,
+html.dark .group:hover .group-hover\:text-slate-950 {
+    color: #f9fafb;
+}
+html.dark .border-slate-800,
+html.dark .border-slate-900 {
+    border-color: #374151;
+}
+html.dark .text-zinc-800,
+html.dark .hover\:text-zinc-800:hover,
+html.dark .group:hover .group-hover\:text-zinc-800 {
+    color: #e5e7eb;
+}
+html.dark .text-zinc-900,
+html.dark .hover\:text-zinc-900:hover,
+html.dark .group:hover .group-hover\:text-zinc-900 {
+    color: #f3f4f6;
+}
+html.dark .text-zinc-950,
+html.dark .hover\:text-zinc-950:hover,
+html.dark .group:hover .group-hover\:text-zinc-950 {
+    color: #f9fafb;
+}
+html.dark .border-zinc-800,
+html.dark .border-zinc-900 {
+    border-color: #374151;
+}
+html.dark .text-neutral-800,
+html.dark .hover\:text-neutral-800:hover,
+html.dark .group:hover .group-hover\:text-neutral-800 {
+    color: #e5e7eb;
+}
+html.dark .text-neutral-900,
+html.dark .hover\:text-neutral-900:hover,
+html.dark .group:hover .group-hover\:text-neutral-900 {
+    color: #f3f4f6;
+}
+html.dark .text-neutral-950,
+html.dark .hover\:text-neutral-950:hover,
+html.dark .group:hover .group-hover\:text-neutral-950 {
+    color: #f9fafb;
+}
+html.dark .border-neutral-800,
+html.dark .border-neutral-900 {
+    border-color: #374151;
+}
+html.dark .text-stone-800,
+html.dark .hover\:text-stone-800:hover,
+html.dark .group:hover .group-hover\:text-stone-800 {
+    color: #e5e7eb;
+}
+html.dark .text-stone-900,
+html.dark .hover\:text-stone-900:hover,
+html.dark .group:hover .group-hover\:text-stone-900 {
+    color: #f3f4f6;
+}
+html.dark .text-stone-950,
+html.dark .hover\:text-stone-950:hover,
+html.dark .group:hover .group-hover\:text-stone-950 {
+    color: #f9fafb;
+}
+html.dark .border-stone-800,
+html.dark .border-stone-900 {
+    border-color: #374151;
+}
+html.dark .text-black {
+    color: #f9fafb;
+}
+
+/* Renkli 700–900 metinleri (uyarı / bilgi kutuları) koyu zeminde okunur açık tona */
+html.dark .text-red-700 {
+    color: var(--color-red-300);
+}
+html.dark .text-red-800 {
+    color: color-mix(in oklab, var(--color-red-300) 70%, white);
+}
+html.dark .text-red-900 {
+    color: color-mix(in oklab, var(--color-red-300) 45%, white);
+}
+html.dark .text-orange-700 {
+    color: var(--color-orange-300);
+}
+html.dark .text-orange-800 {
+    color: color-mix(in oklab, var(--color-orange-300) 70%, white);
+}
+html.dark .text-orange-900 {
+    color: color-mix(in oklab, var(--color-orange-300) 45%, white);
+}
+html.dark .text-amber-700 {
+    color: var(--color-amber-300);
+}
+html.dark .text-amber-800 {
+    color: color-mix(in oklab, var(--color-amber-300) 70%, white);
+}
+html.dark .text-amber-900 {
+    color: color-mix(in oklab, var(--color-amber-300) 45%, white);
+}
+html.dark .text-yellow-700 {
+    color: var(--color-yellow-300);
+}
+html.dark .text-yellow-800 {
+    color: color-mix(in oklab, var(--color-yellow-300) 70%, white);
+}
+html.dark .text-yellow-900 {
+    color: color-mix(in oklab, var(--color-yellow-300) 45%, white);
+}
+html.dark .text-lime-700 {
+    color: var(--color-lime-300);
+}
+html.dark .text-lime-800 {
+    color: color-mix(in oklab, var(--color-lime-300) 70%, white);
+}
+html.dark .text-lime-900 {
+    color: color-mix(in oklab, var(--color-lime-300) 45%, white);
+}
+html.dark .text-green-700 {
+    color: var(--color-green-300);
+}
+html.dark .text-green-800 {
+    color: color-mix(in oklab, var(--color-green-300) 70%, white);
+}
+html.dark .text-green-900 {
+    color: color-mix(in oklab, var(--color-green-300) 45%, white);
+}
+html.dark .text-emerald-700 {
+    color: var(--color-emerald-300);
+}
+html.dark .text-emerald-800 {
+    color: color-mix(in oklab, var(--color-emerald-300) 70%, white);
+}
+html.dark .text-emerald-900 {
+    color: color-mix(in oklab, var(--color-emerald-300) 45%, white);
+}
+html.dark .text-teal-700 {
+    color: var(--color-teal-300);
+}
+html.dark .text-teal-800 {
+    color: color-mix(in oklab, var(--color-teal-300) 70%, white);
+}
+html.dark .text-teal-900 {
+    color: color-mix(in oklab, var(--color-teal-300) 45%, white);
+}
+html.dark .text-cyan-700 {
+    color: var(--color-cyan-300);
+}
+html.dark .text-cyan-800 {
+    color: color-mix(in oklab, var(--color-cyan-300) 70%, white);
+}
+html.dark .text-cyan-900 {
+    color: color-mix(in oklab, var(--color-cyan-300) 45%, white);
+}
+html.dark .text-sky-700 {
+    color: var(--color-sky-300);
+}
+html.dark .text-sky-800 {
+    color: color-mix(in oklab, var(--color-sky-300) 70%, white);
+}
+html.dark .text-sky-900 {
+    color: color-mix(in oklab, var(--color-sky-300) 45%, white);
+}
+html.dark .text-blue-700 {
+    color: var(--color-blue-300);
+}
+html.dark .text-blue-800 {
+    color: color-mix(in oklab, var(--color-blue-300) 70%, white);
+}
+html.dark .text-blue-900 {
+    color: color-mix(in oklab, var(--color-blue-300) 45%, white);
+}
+html.dark .text-indigo-700 {
+    color: var(--color-indigo-300);
+}
+html.dark .text-indigo-800 {
+    color: color-mix(in oklab, var(--color-indigo-300) 70%, white);
+}
+html.dark .text-indigo-900 {
+    color: color-mix(in oklab, var(--color-indigo-300) 45%, white);
+}
+html.dark .text-violet-700 {
+    color: var(--color-violet-300);
+}
+html.dark .text-violet-800 {
+    color: color-mix(in oklab, var(--color-violet-300) 70%, white);
+}
+html.dark .text-violet-900 {
+    color: color-mix(in oklab, var(--color-violet-300) 45%, white);
+}
+html.dark .text-purple-700 {
+    color: var(--color-purple-300);
+}
+html.dark .text-purple-800 {
+    color: color-mix(in oklab, var(--color-purple-300) 70%, white);
+}
+html.dark .text-purple-900 {
+    color: color-mix(in oklab, var(--color-purple-300) 45%, white);
+}
+html.dark .text-fuchsia-700 {
+    color: var(--color-fuchsia-300);
+}
+html.dark .text-fuchsia-800 {
+    color: color-mix(in oklab, var(--color-fuchsia-300) 70%, white);
+}
+html.dark .text-fuchsia-900 {
+    color: color-mix(in oklab, var(--color-fuchsia-300) 45%, white);
+}
+html.dark .text-pink-700 {
+    color: var(--color-pink-300);
+}
+html.dark .text-pink-800 {
+    color: color-mix(in oklab, var(--color-pink-300) 70%, white);
+}
+html.dark .text-pink-900 {
+    color: color-mix(in oklab, var(--color-pink-300) 45%, white);
+}
+html.dark .text-rose-700 {
+    color: var(--color-rose-300);
+}
+html.dark .text-rose-800 {
+    color: color-mix(in oklab, var(--color-rose-300) 70%, white);
+}
+html.dark .text-rose-900 {
+    color: color-mix(in oklab, var(--color-rose-300) 45%, white);
+}
+
+/* Harita karoları: koyu temaya uygun karartılmış görünüm (işaretler ve çizgiler etkilenmez) */
+html.dark .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+}
+html.dark .leaflet-container {
+    background: #1a2130;
+}
+html.dark .leaflet-tooltip,
+html.dark .leaflet-popup-content-wrapper,
+html.dark .leaflet-popup-tip {
+    background: var(--dark-surface);
+    color: #e5e7eb;
+    border-color: #374151;
+}
+html.dark .leaflet-control-zoom a,
+html.dark .leaflet-control-attribution {
+    background: var(--dark-surface) !important;
+    color: #d1d5db !important;
+    border-color: #374151 !important;
+}
+
+/* Form alanlarının yer tutucu yazısı */
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+    color: #6b7280;
+}
+
+/* Panel turu adımı */
+html.dark body .v-tour .v-step {
+    --tour-surface: var(--dark-surface);
+    --tour-border: #374151;
+    color: #e5e7eb !important;
+}
+
+/* Tema geçişinde ani parlama olmasın */
+html.dark,
+html.dark body {
+    transition: background-color 0.2s ease;
+}

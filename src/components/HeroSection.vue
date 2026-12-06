@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth';
 import api from '@/api';
 import { vehicleImageUrl } from '@/lib/catalog-assets';
 import StoreDownloadBars from '@/components/StoreDownloadBars.vue';
+import HeroBackdrop from '@/components/HeroBackdrop.vue';
 
 const router = useRouter();
 
@@ -190,6 +191,8 @@ function stopHeroStatsAnimation() {
 
 <template>
     <div class="w-full min-h-[500px] md:h-auto relative -mt-16 pt-16 px-4 lg:px-0 flex justify-center items-center overflow-hidden">
+        <!-- Arka plan: desenler + başlığın etrafından geçen kuş bakışı tırlar -->
+        <HeroBackdrop />
         <div class="relative z-10 flex h-full min-h-[500px] w-full max-w-[900px] flex-col items-center justify-center gap-8 py-10 md:min-h-0 md:gap-14 md:py-16">
             <div class="flex flex-col w-full max-w-[700px] mx-auto items-center gap-6 md:gap-8">
                 <div class="flex flex-col w-full text-center gap-4">

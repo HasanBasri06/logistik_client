@@ -1,11 +1,64 @@
 
 <template>
-    <div class="min-h-screen flex flex-col">
+    <div class="relative isolate min-h-screen flex flex-col">
+        <!-- Dekor: sayfayla birlikte kayar (aşağı indikçe yeni desenler görünür), içeriğin arkasında -->
+        <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+            <div class="tb-pattern-dots absolute inset-0"></div>
+            <!-- Üst -->
+            <div class="absolute -top-32 -right-24 h-[28rem] w-[28rem] rounded-full bg-primary/10 blur-3xl"></div>
+            <svg class="absolute right-[4%] top-24 h-48 w-80 text-primary/15" viewBox="0 0 260 160" fill="none">
+                <path d="M12 140 C 80 140, 60 34, 140 44 S 226 22, 248 14" stroke="currentColor" stroke-width="3" stroke-dasharray="8 10" stroke-linecap="round" />
+                <circle cx="12" cy="140" r="7" fill="currentColor" />
+                <circle cx="248" cy="14" r="7" fill="currentColor" />
+            </svg>
+            <svg class="absolute left-[2%] top-[14%] h-44 w-44 text-secondary/[0.09]" viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="1.5" />
+                <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="1.5" />
+                <circle cx="50" cy="50" r="18" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <!-- Orta üst -->
+            <div class="absolute top-[28%] -left-32 h-96 w-96 rounded-full bg-secondary/[0.07] blur-3xl"></div>
+            <svg class="absolute left-[3%] top-[32%] h-40 w-72 text-secondary/10" viewBox="0 0 260 160" fill="none">
+                <path d="M10 20 C 90 10, 70 120, 150 110 S 230 150, 250 140" stroke="currentColor" stroke-width="3" stroke-dasharray="6 9" stroke-linecap="round" />
+                <circle cx="10" cy="20" r="6" fill="currentColor" />
+                <circle cx="250" cy="140" r="6" fill="currentColor" />
+            </svg>
+            <svg class="absolute right-[3%] top-[38%] h-52 w-52 text-primary/[0.08]" viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="1.5" />
+                <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="1.5" />
+                <circle cx="50" cy="50" r="18" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <!-- Orta alt -->
+            <div class="absolute top-[52%] -right-28 h-[26rem] w-[26rem] rounded-full bg-primary/[0.09] blur-3xl"></div>
+            <svg class="absolute right-[5%] top-[56%] h-44 w-80 text-primary/[0.13]" viewBox="0 0 260 160" fill="none">
+                <path d="M10 20 C 90 10, 70 120, 150 110 S 230 150, 250 140" stroke="currentColor" stroke-width="3" stroke-dasharray="6 9" stroke-linecap="round" />
+                <circle cx="10" cy="20" r="6" fill="currentColor" />
+                <circle cx="250" cy="140" r="6" fill="currentColor" />
+            </svg>
+            <svg class="absolute left-[4%] top-[64%] h-36 w-36 text-primary/[0.08]" viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="1.5" />
+                <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="1.5" />
+                <circle cx="50" cy="50" r="18" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <!-- Alt -->
+            <div class="absolute top-[76%] -left-24 h-96 w-96 rounded-full bg-secondary/[0.07] blur-3xl"></div>
+            <svg class="absolute left-[3%] top-[80%] h-48 w-80 text-secondary/10" viewBox="0 0 260 160" fill="none">
+                <path d="M12 140 C 80 140, 60 34, 140 44 S 226 22, 248 14" stroke="currentColor" stroke-width="3" stroke-dasharray="8 10" stroke-linecap="round" />
+                <circle cx="12" cy="140" r="7" fill="currentColor" />
+                <circle cx="248" cy="14" r="7" fill="currentColor" />
+            </svg>
+            <svg class="absolute right-[2%] top-[86%] h-56 w-56 text-primary/[0.08]" viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="1.5" />
+                <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="1.5" />
+                <circle cx="50" cy="50" r="18" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <div class="absolute -bottom-40 right-1/4 h-96 w-96 rounded-full bg-primary/[0.08] blur-3xl"></div>
+        </div>
         <Header />
-        <Content class="pt-8 mt-4 sm:mt-5 px-3 sm:px-4 relative pb-24 md:pb-8">
+        <Content class="pt-8 mt-4 sm:mt-5 px-3 sm:px-4 relative pb-44 md:pb-32">
             <!-- İskelet loading -->
-            <div v-if="shipmentLoading" class="flex flex-col md:flex-row md:items-start md:gap-4 gap-6 animate-pulse">
-                <div class="w-full md:w-[800px] md:max-w-[800px] md:shrink-0 flex flex-col gap-4">
+            <div v-if="shipmentLoading" class="flex flex-col gap-6 animate-pulse">
+                <div class="w-full flex flex-col gap-4">
                     <div class="hidden md:block h-9 w-48 rounded-lg bg-gray-200"></div>
                     <div class="h-[240px] sm:h-[320px] md:h-[350px] rounded-md bg-gray-200"></div>
                     <div class="rounded-md p-4 border border-gray-200 bg-white">
@@ -59,7 +112,7 @@
                         </div>
                     </div>
                 </div>
-                <aside class="w-full md:flex-1 flex flex-col gap-4 min-w-0">
+                <aside class="hidden">
                     <div class="h-9 w-40 rounded-lg bg-gray-200"></div>
                     <div class="rounded-lg border border-gray-200 bg-white overflow-hidden">
                         <div class="p-4 sm:p-5">
@@ -100,71 +153,21 @@
                 </aside>
             </div>
 
-            <div v-else class="flex flex-col md:flex-row md:items-start md:gap-4 gap-6">
-            <!-- Sol kolon: mobilde tam genişlik, masaüstünde sabit genişlik -->
-            <div class="w-full md:w-[800px] md:max-w-[800px] md:shrink-0 flex flex-col gap-4">
-                <h2 class="text-xl sm:text-2xl font-semibold text-gray-900 h-9 hidden md:block">Taşıma Bilgileri</h2>
-                <div class="bg-white h-[240px] sm:h-[320px] md:h-[350px] rounded-md relative">
-                    <div v-if="mapError" class="w-full h-[240px] sm:h-[320px] md:h-[350px] flex items-center justify-center bg-red-50 border border-red-200 rounded-md">
-                        <div class="text-center p-4">
-                            <p class="text-red-600 font-semibold mb-2">Harita Yüklenemedi</p>
-                            <p class="text-sm text-red-500">{{ mapError }}</p>
-                            <button 
-                                @click="retryMap" 
-                                class="mt-4 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90"
-                            >
-                                Tekrar Dene
-                            </button>
-                        </div>
-                    </div>
-                    <div v-else ref="mapContainer" id="map" class="w-full h-[240px] sm:h-[320px] md:h-[350px] rounded-md"></div>
-                    <!-- Rotayı Göster Butonu -->
-                    <button
-                        v-if="!mapError && map"
-                        @click="showRoute"
-                        class="absolute top-2 left-2 sm:top-4 sm:left-4 z-10 flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-white text-gray-700 rounded-lg shadow-lg hover:shadow-xl border border-gray-200 hover:border-primary transition-all duration-200 font-medium text-xs sm:text-sm"
-                    >
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-                        </svg>
-                        Rotayı Göster
-                    </button>
-                </div>
-                <div
-                    v-if="distance"
-                    class="rounded-md p-4 border border-gray-200 bg-white"
-                >
-                    <div class="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-                        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
-                            <div>
-                                <span class="text-xs sm:text-sm text-gray-500">Mesafe:</span>
-                                <span class="ml-1 sm:ml-2 text-base sm:text-lg font-semibold text-gray-900">{{ distance }}</span>
-                            </div>
-                            <div>
-                                <span class="text-xs sm:text-sm text-gray-500">Süre:</span>
-                                <span class="ml-1 sm:ml-2 text-base sm:text-lg font-semibold text-gray-900">{{ duration }}</span>
-                            </div>
-                        </div>
-                        <div class="flex flex-col items-end sm:flex-row sm:items-center gap-0.5 sm:gap-2 shrink-0">
-                            <span class="text-sm text-primary font-semibold">{{ shipment?.price }}</span>
-                            <span v-if="showKdvLabel" class="text-xs font-semibold text-primary">+KDV</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bu ilanı paylaş -->
-                <div class="rounded-md p-4 border border-gray-200 bg-white">
-                    <h3 class="text-sm font-semibold text-gray-900 mb-3">Bu ilanı paylaş</h3>
-                    <p v-if="shipmentLoadError" class="text-sm text-red-600">{{ shipmentLoadError }}</p>
-                    <div class="flex items-center gap-3">
+            <div v-else class="flex flex-col gap-6">
+            <!-- Tek sütun: rota bilgisi ve aksiyonlar ekranın altındaki sabit şeritte -->
+            <div class="w-full flex flex-col gap-4">
+                <!-- Başlık + paylaş ikonları (en sağda) -->
+                <div class="flex items-center gap-3">
+                    <h2 class="text-xl sm:text-2xl font-semibold text-gray-900 h-9 hidden md:block">Taşıma Bilgileri</h2>
+                    <div class="flex items-center gap-2 ml-auto shrink-0" aria-label="Bu ilanı paylaş">
                         <a
                             :href="shareUrls.facebook"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="flex items-center justify-center w-10 h-10 rounded-full bg-[#1877F2] text-white hover:opacity-90 transition-opacity"
+                            class="flex items-center justify-center w-9 h-9 rounded-full bg-[#1877F2] text-white hover:opacity-90 transition-opacity"
                             aria-label="Facebook'ta paylaş"
                         >
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <svg class="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                             </svg>
                         </a>
@@ -172,15 +175,29 @@
                             :href="shareUrls.whatsapp"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="flex items-center justify-center w-10 h-10 rounded-full bg-[#25D366] text-white hover:opacity-90 transition-opacity"
+                            class="flex items-center justify-center w-9 h-9 rounded-full bg-[#25D366] text-white hover:opacity-90 transition-opacity"
                             aria-label="WhatsApp'ta paylaş"
                         >
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <svg class="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.865 9.865 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
                             </svg>
                         </a>
                     </div>
                 </div>
+                <p v-if="shipmentLoadError" class="text-sm text-red-600">{{ shipmentLoadError }}</p>
+                <!-- Nereden → Nereye (harita yerine): yük / indirme görselleri, süre · fiyat · km -->
+                <RouteHeroCard
+                    :from-city="shipment?.f_where_city || selectedOrigin?.name || ''"
+                    :from-district="shipment?.f_where_district || ''"
+                    :from-when="[originDateTime ? formatDateTime(originDateTime) : '', shortTime(shipment?.departure_time)].filter(Boolean).join(' · ')"
+                    :to-city="shipment?.t_where_city || selectedDestination?.name || ''"
+                    :to-district="shipment?.t_where_district || ''"
+                    :to-when="[destinationDateTime ? formatDateTime(destinationDateTime) : '', shortTime(shipment?.time_arrival)].filter(Boolean).join(' · ')"
+                    :price="shipment?.price ? String(shipment.price) : ''"
+                    :kdv="showKdvLabel"
+                    :duration="duration || ''"
+                    :distance="distance || ''"
+                />
 
                 <!-- Yol Üzerindeki İlanlar -->
                 <div class="rounded-md border border-gray-200 shadow-sm p-4 sm:p-6 bg-white">
@@ -254,6 +271,27 @@
                         <p class="text-xs sm:text-sm text-gray-500 mt-1">Taşıma detayları, kapasite bilgileri ve özel notlar</p>
                     </div>
                     
+                    <!-- Yük sahibi -->
+                    <div class="relative px-4 sm:px-6 pt-4 sm:pt-5">
+                        <div class="flex items-center gap-3 sm:gap-4 rounded-2xl border border-gray-100 bg-white/90 px-4 py-3">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-primary/15 ring-2 ring-primary/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-lg text-primary font-bold">
+                                    {{ shipment?.creator?.full_name?.charAt(0)?.toUpperCase() || 'U' }}
+                                </span>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">Yük Sahibi</p>
+                                <p class="text-sm sm:text-base font-semibold text-gray-900 truncate">
+                                    {{ shipment?.creator?.full_name || '—' }}
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-1 rounded-full bg-yellow-50 border border-yellow-200 px-2.5 py-1 flex-shrink-0">
+                                <span class="text-yellow-500">★</span>
+                                <span class="text-sm font-semibold text-gray-900">{{ creatorScoreText }}</span>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Açıklama Metni -->
                     <div class="relative p-4 sm:p-6 pb-4">
                         <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap rounded-2xl bg-gray-50/90 border border-gray-100 px-4 py-3.5">
@@ -282,159 +320,69 @@
                     </div>
                 </div>
             </div>
-            <aside class="w-full md:flex-1 flex flex-col gap-4 min-w-0 md:sticky md:top-24 md:self-start">
-                <h2 class="text-xl sm:text-2xl font-semibold text-gray-900 h-9">Rota Bilgileri</h2>
-                    
-                    <!-- Kalkış ve Varış -->
-                    <div class="rounded-lg border border-gray-200 shadow-sm overflow-hidden bg-white">
-                        <div class="p-4 sm:p-5">
-                            <div class="flex items-start gap-4">
-                                <!-- Sol: Yuvarlaklar ve Çizgi -->
-                                <div class="flex flex-col items-center shrink-0">
-                                    <div class="w-[5px] h-[5px] rounded-full bg-primary"></div>
-                                    <div class="w-px h-16 sm:h-28 bg-gradient-to-b from-primary to-primary/30 my-1.5 sm:my-2"></div>
-                                    <div class="w-[5px] h-[5px] rounded-full bg-primary"></div>
-                                </div>
-                                
-                                <!-- Sağ: İçerik -->
-                                <div class="flex-1 flex flex-col gap-4 sm:gap-6 min-w-0">
-                                    <!-- Kalkış -->
-                                    <div class="min-w-0">
-                                        <div class="flex flex-wrap items-center gap-2 mb-1">
-                                            <span class="text-xs font-semibold text-primary uppercase tracking-wide">Kalkış</span>
-                                            <span v-if="originDateTime" class="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
-                                                {{ formatDateTime(originDateTime) }}
-                                            </span>
-                                        </div>
-                                        <h3 class="text-sm sm:text-base font-semibold text-gray-900 mb-1 leading-tight truncate">{{ selectedOrigin?.name || 'Ankara' }}</h3>
-                                        <p class="text-xs sm:text-sm text-gray-600">{{ shipment?.departure_time ?? 'belirlenecek' }}</p>
-                                    </div>
-                                    <!-- Varış -->
-                                    <div class="min-w-0">
-                                        <div class="flex flex-wrap items-center gap-2 mb-1">
-                                            <span class="text-xs font-semibold text-primary uppercase tracking-wide">Varış</span>
-                                            <span v-if="destinationDateTime" class="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
-                                                {{ formatDateTime(destinationDateTime) }}
-                                            </span>
-                                        </div>
-                                        <h3 class="text-sm sm:text-base font-semibold text-gray-900 mb-1 leading-tight truncate">{{ selectedDestination?.name || 'İzmir' }}</h3>
-                                        <p class="text-xs sm:text-sm text-gray-600">{{ shipment?.time_arrival ?? 'belirlenecek' }}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Teklif / İlanım butonları: sadece masaüstünde (mobilde altta fixed bar kullanılıyor) -->
-                        <div
-                            v-if="!is_me && !isCargoOwnerViewer"
-                            class="hidden md:flex bg-gray-50 border-t border-gray-100 w-full px-4 py-3 gap-3"
-                        >
-                            <button
-                                v-if="shipment?.call_access !== 1"
-                                @click="handleOfferClick"
-                                class="flex-1 h-11 sm:h-12 rounded-xl bg-primary text-white font-semibold transition-all duration-200 text-sm sm:text-base shadow-sm hover:bg-primary/90 hover:shadow-md"
-                            >
-                                Teklif Ver
-                            </button>
-                            <button
-                                @click="openMessageOfferPanel"
-                                class="flex-1 h-11 sm:h-12 rounded-xl border-2 border-primary text-primary bg-white font-semibold transition-all duration-200 text-sm sm:text-base hover:bg-primary/5"
-                            >
-                                Mesaj ile Teklif
-                            </button>
-                            <button
-                                v-if="shipment?.call_access == 1"
-                                type="button"
-                                @click="openCallModal"
-                                class="h-11 sm:h-12 px-5 flex-1 rounded-xl border-2 bg-primary text-white font-semibold transition-all duration-200 text-sm sm:text-base  shrink-0 items-center"
-                            >
-                                <i class="pi pi-phone text-xl mr-3"></i>
-                                <span>Ara</span>
-                            </button>
-                        </div>
-                        <div v-else class="hidden md:flex bg-gray-50 border-t border-gray-100 w-full">
-                            <button
-                                class="flex-1 h-11 sm:h-12 border border-primary text-primary font-semibold transition-all duration-200 text-sm sm:text-base py-2.5"
-                            >
-                                İlanım
-                            </button>
-                        </div>
-                    </div>
-    
-                    <!-- İlan Oluşturan Kişi Bilgileri -->
-                    <div class="rounded-md p-4 sm:p-6 border border-gray-200 shadow-sm h-auto bg-white">
-                        <div class="flex items-center gap-3 sm:gap-4">
-                            <!-- Profil Resmi -->
-                            <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden flex-shrink-0">
-                                <div class="w-full h-full bg-primary/20 flex items-center justify-center">
-                                    <span class="text-xl text-primary font-semibold">
-                                        {{ shipment?.creator?.full_name?.charAt(0)?.toUpperCase() || 'U' }}
-                                    </span>
-                                </div>
-                            </div>
-                            <!-- İsim ve Puan -->
-                            <div class="flex flex-col gap-1 sm:gap-2 min-w-0">
-                                <h4 class="text-sm sm:text-base font-semibold text-gray-900 truncate">
-                                    {{ shipment?.creator?.full_name }}
-                                </h4>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs sm:text-sm text-gray-600">Puan:</span>
-                                    <div class="flex items-center gap-1">
-                                        <span class="text-sm sm:text-base font-semibold text-gray-900">
-                                            {{ creatorScoreText }}
-                                        </span>
-                                        <span class="text-yellow-500">★</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-            </aside>
             </div>
         </Content>
 
-        <!-- Mobil: sabit alt bar (Teklif Ver / Mesaj ile Teklif / Ara) -->
+        <!-- Rota şeridi: ekranın altında sabit (tüm ekranlar). Sol: nereden → nereye, sağ: aksiyonlar -->
         <div
-            v-if="!shipmentLoading && !is_me && !isCargoOwnerViewer"
-            class="fixed bottom-0 left-0 right-0 z-40 flex md:hidden bg-white/95 backdrop-blur-md border-t border-gray-100 shadow-[0_-8px_28px_rgba(15,23,42,0.12)] pb-[env(safe-area-inset-bottom)]"
+            v-if="!shipmentLoading && shipment"
+            class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-8px_28px_rgba(15,23,42,0.10)] pb-[env(safe-area-inset-bottom)]"
         >
-            <button
-                v-if="shipment?.call_access !== 1"
-                @click="handleOfferClick"
-                class="flex-1 h-14 py-3 px-3 bg-primary text-white font-semibold text-sm"
-            >
-                Teklif Ver
-            </button>
-            <button
-                v-if="shipment?.call_access !== 1"
-                @click="openMessageOfferPanel"
-                class="flex-1 h-14 py-3 px-3 border-t border-l border-gray-200 text-primary font-semibold text-sm bg-white"
-            >
-                Mesaj ile Teklif
-            </button>
-            <button
-                v-if="shipment?.call_access == 1"
-                type="button"
-                @click="openCallModal"
-                class="group flex-1 h-16 py-3 px-4 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary via-[#2f7f88] to-[#266a72] text-white font-semibold text-sm flex items-center justify-between gap-3 shadow-[0_10px_24px_rgba(0,160,174,0.28)] active:scale-[0.99] transition-all"
-            >
-                <span class="flex items-center gap-2.5 min-w-0">
-                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/30">
-                        <i class="pi pi-phone text-md"></i>
+            <Content class="px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col md:flex-row md:items-center gap-2.5 md:gap-6">
+                <div class="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
+                    <span class="hidden sm:flex shrink-0 h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        <i class="pi pi-map-marker"></i>
                     </span>
-                    <span class="truncate text-md" v-text="shipment?.call_access == 1 ? shipment?.creator?.phoneFormatted : ''"></span>
-                </span>
-                <span class="inline-flex items-center justify-center rounded-full bg-white px-5 py-1 text-md font-bold tracking-wide text-primary shadow-sm">Ara</span>
-            </button>
-        </div>
-        <div
-            v-else-if="!shipmentLoading && is_me"
-            class="fixed bottom-0 left-0 right-0 z-40 flex md:hidden bg-white border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] pb-[env(safe-area-inset-bottom)]"
-        >
-            <button
-                class="flex-1 h-14 py-3 px-3 border-t border-primary text-primary font-semibold text-sm"
-            >
-                İlanım
-            </button>
+                    <div class="min-w-0 flex-1 md:flex-none md:max-w-[40%]">
+                        <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-primary">
+                            Kalkış
+                            <span v-if="originDateTime" class="ml-1 normal-case font-medium text-gray-500">{{ formatDateTime(originDateTime) }}</span>
+                        </p>
+                        <p class="truncate text-sm sm:text-base font-bold text-gray-900" :title="selectedOrigin?.name">{{ selectedOrigin?.name || '—' }}</p>
+                        <p class="hidden sm:block text-xs text-gray-500">{{ shortTime(shipment?.departure_time) || 'Saat belirlenecek' }}</p>
+                    </div>
+                    <div class="shrink-0 flex flex-col items-center px-1 sm:px-2 text-primary">
+                        <i class="pi pi-arrow-right text-sm sm:text-base"></i>
+                        <span v-if="distance" class="hidden sm:block mt-0.5 text-[10px] font-medium text-gray-500 whitespace-nowrap">{{ distance }}</span>
+                    </div>
+                    <div class="min-w-0 flex-1 md:flex-none md:max-w-[40%]">
+                        <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-primary">
+                            Varış
+                            <span v-if="destinationDateTime" class="ml-1 normal-case font-medium text-gray-500">{{ formatDateTime(destinationDateTime) }}</span>
+                        </p>
+                        <p class="truncate text-sm sm:text-base font-bold text-gray-900" :title="selectedDestination?.name">{{ selectedDestination?.name || '—' }}</p>
+                        <p class="hidden sm:block text-xs text-gray-500">{{ shortTime(shipment?.time_arrival) || 'Saat belirlenecek' }}</p>
+                    </div>
+                </div>
+
+                <div v-if="!is_me && !isCargoOwnerViewer" class="flex items-center gap-2 w-full md:w-auto md:shrink-0">
+                    <!-- Teklif Ver: araç seç + mesaj + hazır (%5/%10/%15) ya da kendi fiyatı -->
+                    <button
+                        type="button"
+                        class="flex-1 md:flex-none h-11 sm:h-12 px-6 rounded-xl font-semibold text-sm sm:text-base transition-all cursor-pointer"
+                        :class="shipment?.call_access == 1
+                            ? 'border-2 border-primary text-primary bg-white hover:bg-primary/5'
+                            : 'bg-primary text-white shadow-sm hover:bg-primary/90 hover:shadow-md'"
+                        @click="handleOfferClick"
+                    >
+                        <i class="pi pi-tag mr-1.5"></i>Teklif Ver
+                    </button>
+                    <button
+                        v-if="shipment?.call_access == 1"
+                        type="button"
+                        class="flex-1 md:flex-none h-11 sm:h-12 px-5 rounded-xl bg-primary text-white font-semibold text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-sm hover:bg-primary/90 transition-all cursor-pointer"
+                        @click="openCallModal"
+                    >
+                        <i class="pi pi-phone"></i>
+                        <span>Ara</span>
+                    </button>
+                </div>
+                <div v-else-if="is_me" class="w-full md:w-auto md:shrink-0">
+                    <span class="flex md:inline-flex h-11 sm:h-12 px-6 items-center justify-center rounded-xl border border-primary text-primary font-semibold text-sm sm:text-base">
+                        İlanım
+                    </span>
+                </div>
+            </Content>
         </div>
 
         <!-- Ortak overlay + Mesaj paneli + Teklif modal (overlay tıklanınca ikisi de kapanır) -->
@@ -663,11 +611,14 @@ import { router } from '@/router';
 import { useMessageStore } from '@/stores/message';
 import { useAuthStore } from '@/stores/auth';
 import { usePusherMessages } from '@/composables/usePusherMessages';
+import { getEcho } from '@/echo';
+import { showNotFound } from '@/lib/not-found';
 import {
     conversationEventMatchesThread,
     mapConversationMessageFromEvent,
 } from '@/lib/message-helpers';
 import TeklifVerModal from '@/components/TeklifVerModal.vue';
+import RouteHeroCard from '@/components/RouteHeroCard.vue';
 import { MESSAGE_MAX_LENGTH } from '@/lib/message-limits';
 import { shouldShowKdvLabel } from '@/lib/shipment-kdv';
 import { shipmentVehiclesLabel } from '@/lib/shipment-vehicles';
@@ -703,6 +654,11 @@ const routeCities = ref([]);
 // Yol üzerindeki ilanlar: API'den doldurulur (routeCities ile istek atılır)
 const routeListings = ref([]);
 const routeListingsLoading = ref(false);
+/** Yol üzerindeki ilanlarda en fazla kaç tane gösterilir */
+const ROUTE_LISTINGS_LIMIT = 5;
+/** Son sorgulanan rota şehirleri (socket olayının bu rotayı ilgilendirip ilgilendirmediğine bakmak için) */
+let routeListingsCities = new Set();
+let routeListingsRefreshTimer = null;
 const mapError = ref(null);
 const originDateTime = ref(null);
 const destinationDateTime = ref(null);
@@ -856,6 +812,12 @@ async function loadShipmentAndSetLocations() {
         console.log(err);
         
         const status = err?.response?.status;
+        // İlan yok (silinmiş / yanlış bağlantı): 404 sayfası
+        if (status === 404) {
+            shipmentLoading.value = false;
+            showNotFound(router, route);
+            return;
+        }
         const msg = err?.response?.data?.message || err?.message || 'İlan yüklenemedi';
         shipmentLoadError.value = status === 404 ? 'İlan bulunamadı.' : msg;
         console.error('Shipment yüklenemedi:', status, err?.response?.data ?? err?.message);
@@ -875,7 +837,7 @@ watch(
         routeCities.value = [];
         routeListings.value = [];
         await loadShipmentAndSetLocations();
-        if (directionsService.value && directionsRenderer.value && map.value) {
+        if (directionsService.value) {
             nextTick(() => calculateRoute());
         }
     }
@@ -884,11 +846,6 @@ watch(
 onMounted(async () => {
     await nextTick();
     await loadShipmentAndSetLocations();
-
-    if (!mapContainer.value) {
-        mapError.value = 'Harita container bulunamadı. Sayfayı yenileyin.';
-        return;
-    }
 
     window.gm_authFailure = () => {
         mapError.value = 'Google Maps API key geçersiz veya API\'ler etkinleştirilmemiş. Lütfen Google Cloud Console\'u kontrol edin.';
@@ -900,10 +857,6 @@ onMounted(async () => {
 
     const checkGoogle = () => {
         attempts++;
-        if (!mapContainer.value) {
-            mapError.value = 'Harita container kayboldu. Sayfayı yenileyin.';
-            return;
-        }
         if ((window.google && window.google.maps) || window.googleMapsLoaded) {
             setTimeout(() => {
                 if (window.google && window.google.maps) {
@@ -926,71 +879,23 @@ onMounted(async () => {
     }
 });
 
+/**
+ * Harita gösterilmiyor: yalnızca Google rota (süre / km) ve geocoder (yol üstündeki şehirler) servisleri.
+ */
 const initializeMap = () => {
-    // Container'ı tekrar kontrol et
-    if (!mapContainer.value) {
-        mapError.value = 'Harita container bulunamadı';
-        console.error('Map container not found in initializeMap');
-        return;
-    }
-
-    // Container'ın DOM'da olduğundan emin ol
-    if (!document.contains(mapContainer.value)) {
-        mapError.value = 'Harita container DOM\'da bulunamadı';
-        console.error('Map container not in DOM');
-        return;
-    }
-
     try {
-        // Haritayı oluştur
-        map.value = new window.google.maps.Map(mapContainer.value, {
-            zoom: 7,
-            center: { lat: (origin.lat + destination.lat) / 2, lng: (origin.lng + destination.lng) / 2 },
-            mapTypeControl: false,
-            streetViewControl: false,
-            fullscreenControl: true
-        });
-
-        console.log('Map initialized successfully');
-
-        // Directions Service ve Renderer oluştur
         directionsService.value = new window.google.maps.DirectionsService();
-        directionsRenderer.value = new window.google.maps.DirectionsRenderer({
-            map: map.value,
-            suppressMarkers: false,
-            polylineOptions: {
-                strokeColor: '#00A0AE',
-                strokeWeight: 5
-            }
-        });
-
-        // Geocoder oluştur
         geocoder.value = new window.google.maps.Geocoder();
-
-        // Rota hesapla
         calculateRoute();
-        mapError.value = null; // Başarılı olduysa hatayı temizle
+        mapError.value = null;
     } catch (error) {
-        mapError.value = 'Harita başlatılamadı: ' + error.message;
-        console.error('Error initializing map:', error);
-    }
-};
-
-const retryMap = () => {
-    mapError.value = null;
-    if (window.google && window.google.maps) {
-        initializeMap();
-    } else {
-        // Sayfayı yeniden yükle
-        window.location.reload();
+        mapError.value = 'Rota hesaplanamadı: ' + error.message;
+        console.error('Error initializing directions:', error);
     }
 };
 
 const calculateRoute = () => {
-    if (!directionsService.value || !directionsRenderer.value) {
-        console.error('Directions service or renderer not initialized');
-        return;
-    }
+    if (!directionsService.value) return;
 
     console.log('Calculating route...');
 
@@ -1004,7 +909,6 @@ const calculateRoute = () => {
         (result, status) => {
             if (status === 'OK' && result) {
                 console.log('Route calculated successfully');
-                directionsRenderer.value.setDirections(result);
                 
                 // Mesafe ve süre bilgilerini al
                 const route = result.routes[0];
@@ -1032,6 +936,11 @@ const calculateRoute = () => {
 };
 
 /** Google Geocoder'dan gelen şehir adını DB ile uyumlu forma getirir (İli, Province vb. kaldırır) */
+/** "11:04:00" → "11:04" */
+function shortTime(t) {
+    return t ? String(t).slice(0, 5) : '';
+}
+
 function normalizeCityName(name) {
     if (!name || typeof name !== 'string') return '';
     let s = name.trim();
@@ -1115,30 +1024,61 @@ const extractCitiesFromRoute = (directionsResult) => {
     });
 };
 
-async function fetchRouteListings() {
+async function fetchRouteListings({ silent = false } = {}) {
     const s = shipment.value;
     const originCity = normalizeCityName(s?.f_where_city || selectedOrigin.value?.name?.split(' / ')[0]?.trim() || '');
     const destCity = normalizeCityName(s?.t_where_city || selectedDestination.value?.name?.split(' / ')[0]?.trim() || '');
     const middle = routeCities.value.map((c) => normalizeCityName(c)).filter(Boolean);
     const citiesOrdered = [originCity, ...middle, destCity].filter(Boolean);
     const cities = [...new Set(citiesOrdered)];
+    routeListingsCities = new Set(cities.map((c) => c.toLocaleLowerCase('tr-TR')));
     if (!cities.length) {
         routeListings.value = [];
         return;
     }
-    routeListingsLoading.value = true;
+    if (!silent) routeListingsLoading.value = true;
     try {
         const { data } = await api.post('/shipments/intercity', { cities });
         const raw = data?.content?.shipments ?? data?.shipments ?? data?.data?.shipments ?? [];
         const list = Array.isArray(raw) ? raw : [];
         const currentSlug = s?.slug;
-        routeListings.value = currentSlug ? list.filter((item) => item.slug !== currentSlug) : list;
+        routeListings.value = (currentSlug ? list.filter((item) => item.slug !== currentSlug) : list).slice(0, ROUTE_LISTINGS_LIMIT);
     } catch (err) {
         console.warn('Yol üzerindeki ilanlar yüklenemedi:', err?.response?.data ?? err?.message);
-        routeListings.value = [];
+        // Socket ile sessiz yenilemede hata olursa eldeki liste kalsın
+        if (!silent) routeListings.value = [];
     }
     routeListingsLoading.value = false;
 }
+
+/**
+ * Socket (`listings` kanalı, `listing.changed`): bir ilan açılınca / kapanınca (alındı, iptal, silindi)
+ * bu rotayı ilgilendiriyorsa "Yol Üzerindeki İlanlar" sessizce yenilenir.
+ */
+function onListingChanged(payload) {
+    if (!routeListingsCities.size) return;
+    const id = Number(payload?.shipment_id);
+    const from = normalizeCityName(payload?.from_city || '').toLocaleLowerCase('tr-TR');
+    const to = normalizeCityName(payload?.to_city || '').toLocaleLowerCase('tr-TR');
+    const onRoute = from && to && routeListingsCities.has(from) && routeListingsCities.has(to);
+    const shown = id && routeListings.value.some((l) => Number(l.id) === id);
+    if (!onRoute && !shown) return;
+    clearTimeout(routeListingsRefreshTimer);
+    routeListingsRefreshTimer = setTimeout(() => void fetchRouteListings({ silent: true }), 600);
+}
+
+let listingsChannel = null;
+onMounted(() => {
+    const echo = getEcho();
+    if (!echo) return;
+    listingsChannel = echo.channel('listings');
+    listingsChannel.listen('.listing.changed', onListingChanged);
+});
+onBeforeUnmount(() => {
+    clearTimeout(routeListingsRefreshTimer);
+    listingsChannel?.stopListening('.listing.changed', onListingChanged);
+    listingsChannel = null;
+});
 
 const onOriginChange = (city) => {
     if (city && city.lat && city.lng) {
@@ -1424,24 +1364,6 @@ function confirmCall() {
 }
 
 // Carousel’daki seçili araç: "Araç ismi" + varsa " detay ismi"
-const showRoute = () => {
-    if (!map.value || !directionsRenderer.value) {
-        return;
-    }
-    
-    // Haritayı orijinal rotaya geri döndür
-    const bounds = new window.google.maps.LatLngBounds();
-    bounds.extend(origin);
-    bounds.extend(destination);
-    
-    map.value.fitBounds(bounds);
-    
-    // Rotayı yeniden göster
-    if (directionsRenderer.value) {
-        calculateRoute();
-    }
-};
-
 onBeforeUnmount(() => {
     if (directionsRenderer.value) {
         directionsRenderer.value.setMap(null);
