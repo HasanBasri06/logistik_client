@@ -20,7 +20,7 @@
         <p class="text-xs text-gray-500">
           <template v-if="loading && !items.length">Yükleniyor…</template>
           <template v-else-if="loadError">İlanlar yüklenemedi</template>
-          <template v-else>{{ onRoadCount }} yolda · {{ jobCount - onRoadCount }} başlamadı · {{ listingCount }} teklif bekleyen ilan</template>
+          <template v-else>{{ onRoadCount }} yolda · {{ jobCount - onRoadCount }} başlamadı</template>
         </p>
       </div>
       <div
@@ -31,7 +31,6 @@
         <span v-if="items.length" class="flex items-center gap-1.5">
           <span class="w-4 h-1 rounded-full" style="background: linear-gradient(90deg, #2563eb, #16a34a, #9333ea, #ea580c)"></span>Rota (her ilan ayrı renk)
         </span>
-        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Teklif bekleyen yük</span>
         <span v-if="selected || jobCount" class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-gray-800"></span>Teslim</span>
       </div>
     </div>
@@ -45,8 +44,8 @@
         <span class="mx-auto w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
           <i class="pi pi-map text-xl"></i>
         </span>
-        <p class="mt-3 text-sm font-semibold text-gray-900">Haritada gösterilecek ilanın yok</p>
-        <p class="mt-1 text-xs text-gray-500">Yayındaki ilanların ve yoldaki işlerin burada görünür.</p>
+        <p class="mt-3 text-sm font-semibold text-gray-900">Haritada gösterilecek işin yok</p>
+        <p class="mt-1 text-xs text-gray-500">Taşıyıcıya verdiğin ve yoldaki işlerin burada görünür.</p>
         <RouterLink
           to="/cargo-owner/posts"
           class="mt-3 inline-block px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary/90"
@@ -300,7 +299,6 @@ const now = ref(Date.now());
 
 const selected = computed(() => items.value.find((i) => i.key === selectedKey.value) ?? null);
 const jobCount = computed(() => items.value.filter((i) => i.kind === 'job').length);
-const listingCount = computed(() => items.value.filter((i) => i.kind === 'listing').length);
 const onRoadCount = computed(() => items.value.filter((i) => i.kind === 'job' && i.started_at).length);
 
 let map = null;
@@ -640,7 +638,7 @@ async function load() {
     const content = res.data?.content ?? {};
     items.value = [
       ...(content.routes ?? []).map((r) => ({ ...r, kind: 'job', key: `job-${r.shipment_id}` })),
-      ...(content.listings ?? []).map((l) => ({ ...l, kind: 'listing', key: `listing-${l.shipment_id}` })),
+      // Teklif bekleyen ilanlar Genel Bakış haritasında gösterilmez (yalnızca verilen işler)
     ];
     if (selectedKey.value && !selected.value) closeDetail();
     loadError.value = false;

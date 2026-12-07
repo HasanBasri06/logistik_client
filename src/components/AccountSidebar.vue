@@ -25,7 +25,6 @@ const groups = computed(() => [
         items: [
             { label: 'Genel Bakış', to: '/vehicle-owner', icon: 'pi-th-large' },
             { label: 'Tüm İşlerim', to: '/vehicle-owner/orders', icon: 'pi-briefcase' },
-            { label: 'İşlerin Durumu', to: '/vehicle-owner/fleet', icon: 'pi-map-marker' },
             {
                 label: 'Mesajlar',
                 to: '/vehicle-owner/messages',

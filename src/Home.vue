@@ -6,6 +6,7 @@ import HeroSectionGrid from './components/HeroSectionGrid.vue';
 import HowItWorks from './components/HowItWorks.vue';
 import VehicleShowcase from './components/VehicleShowcase.vue';
 import NearbyDrivers from './components/NearbyDrivers.vue';
+import FleetService from './components/FleetService.vue';
 import WhyChooseUs from './components/WhyChooseUs.vue';
 import Testimonials from './components/Testimonials.vue';
 import Footer from './components/Footer.vue';
@@ -25,6 +26,7 @@ import Content from './components/Content.vue';
     <HowItWorks />
     <VehicleShowcase />
     <NearbyDrivers />
+    <FleetService />
     <WhyChooseUs />
     <Testimonials />
     <Footer />

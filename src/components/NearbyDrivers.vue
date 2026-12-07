@@ -1,5 +1,6 @@
 <script setup>
 import Content from './Content.vue';
+import NearbyDriversVisual from './NearbyDriversVisual.vue';
 
 const slogans = [
     {
@@ -44,12 +45,8 @@ const slogans = [
                 </div>
             </div>
 
-            <div class="relative w-full max-w-4xl mx-auto py-10 md:py-20">
-
-                <img src="../assets/images/bi_tik_yakinda.png" alt="Nearby Drivers" class="w-full h-full object-cover">
-
-                
-
+            <div class="relative w-full max-w-4xl mx-auto py-6 md:py-12">
+                <NearbyDriversVisual />
             </div>
 
 

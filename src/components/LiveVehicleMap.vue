@@ -26,7 +26,7 @@ const props = defineProps({
   /** { lat, lng } ya da null */
   vehicle: { type: Object, default: null },
   caption: { type: String, default: '' },
-  /** false: resim gibi (sürükleme / yakınlaştırma yok) — İşlerin Durumu kartları */
+  /** false: resim gibi (sürükleme / yakınlaştırma yok) */
   interactive: { type: Boolean, default: true },
   /** Araç konumu yoksa ikon yükleme noktasında (yük sahibi: yükü orada bekliyor) */
   vehicleAtOriginWhenUnknown: { type: Boolean, default: true },
