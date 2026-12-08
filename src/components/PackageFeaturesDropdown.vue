@@ -34,7 +34,7 @@
           </p>
         </li>
         <li
-          v-for="f in PACKAGE_FEATURES"
+          v-for="f in visibleFeatures"
           :key="f.title"
           class="flex items-start rounded-lg border"
           :class="[
@@ -83,19 +83,22 @@ const props = defineProps({
   compact: { type: Boolean, default: false },
   /** Seçili paket (Bireysel / İşletme): dahil araç sayısı ve özellikleri listenin başında gösterilir */
   pkg: { type: Object, default: null },
+  /**
+   * Bilgilerin gösterileceği hesap türü (vehicle_owner / cargo_owner). Verilirse yalnızca o türün
+   * özellikleri listelenir; verilmezse giriş yapan kullanıcının türü kullanılır.
+   */
+  accountType: { type: String, default: null },
 });
 
 const packageItems = computed(() => {
   const p = props.pkg;
-  if (!p) return [];
-  const limit = Number(p.vehicleLimit || 1);
-  return [
-    {
-      icon: 'pi pi-car',
-      text: `${limit} araç pakete dahil${limit > 1 ? ' · fazlası araç başı aylık ücretli' : ''}`,
-    },
-    ...(p.features || []).map((f) => ({ icon: 'pi pi-check-circle', text: f })),
-  ];
+  const items = [];
+  // Araç sahibi: birden fazla aracı tek panelden yönetme (ek araç ücreti şimdilik yok)
+  if (myType.value === 'vehicle_owner') {
+    items.push({ icon: 'pi pi-users', text: 'Çoklu araç yönetimi: araçlarını tek panelden yönet, araçlarına şoför ata' });
+  }
+  if (p) items.push(...(p.features || []).map((f) => ({ icon: 'pi pi-check-circle', text: f })));
+  return items;
 });
 
 const ROLE_LABELS = {
@@ -113,7 +116,11 @@ const PACKAGE_FEATURES = [
 
 const open = ref(false);
 const { user } = storeToRefs(useAuthStore());
-const myType = computed(() => user.value?.type ?? null);
+const myType = computed(() => props.accountType || user.value?.type || null);
+/** Hesap türü seçiliyse (fiyatlandırma sekmesi) yalnızca o türün özellikleri */
+const visibleFeatures = computed(() =>
+  props.accountType ? PACKAGE_FEATURES.filter((f) => f.roles.includes(props.accountType)) : PACKAGE_FEATURES
+);
 
 const isForMe = (f) => !!myType.value && f.roles.includes(myType.value);
 </script>

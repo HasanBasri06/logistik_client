@@ -10,16 +10,20 @@
                 @click.self="close"
             >
                 <form
-                    class="relative bg-white rounded-2xl shadow-xl max-w-lg w-full max-h-[92vh] overflow-hidden flex flex-col"
+                    class="relative bg-white rounded-3xl shadow-2xl w-full max-h-[94vh] overflow-hidden flex flex-col transition-[max-width] duration-300"
+                    :class="step === 1 && !vehicleMode ? 'max-w-5xl' : 'max-w-2xl'"
                     @submit.prevent="handleSubmit"
                 >
-                    <div class="p-3 sm:p-6 pb-4 overflow-y-auto">
+                    <div class="p-4 sm:p-8 pb-4 overflow-y-auto">
                         <div class="flex items-start justify-between gap-4 mb-4">
                             <div>
-                                <h2 id="premium-modal-title" class="text-xl font-bold text-gray-900">
-                                    Premium'a geç
+                                <h2 id="premium-modal-title" class="text-2xl sm:text-3xl font-bold text-gray-900">
+                                    {{ vehicleMode ? 'Araç aboneliği' : "Premium'a geç" }}
                                 </h2>
-                                <p v-if="step === 1" class="text-sm text-gray-600 mt-1">
+                                <p v-if="vehicleMode" class="text-sm text-gray-600 mt-1">
+                                    Ek aracınızın aylık abonelik ücretini kartla ödeyin.
+                                </p>
+                                <p v-else-if="step === 1" class="text-sm text-gray-600 mt-1">
                                     Paket seçin (1 / 3 / 6 / 12 ay). Seçim yaptıktan sonra ödeme adımına geçebilirsiniz.
                                 </p>
                                 <p v-else class="text-sm text-gray-600 mt-1">
@@ -36,71 +40,64 @@
                             </button>
                         </div>
 
-                        <!-- Step 1: Paket türü (Bireysel / İşletme) + süre seçimi -->
-                        <div v-if="step === 1 && packages.length > 1" class="flex flex-wrap gap-2 mb-3" role="tablist">
-                            <button
-                                v-for="pk in packages"
-                                :key="pk.id"
-                                type="button"
-                                role="tab"
-                                :aria-selected="activePackage?.id === pk.id"
-                                class="rounded-full border px-3 py-1.5 text-sm transition"
-                                :class="activePackage?.id === pk.id
-                                    ? 'border-primary bg-primary/10 font-bold text-primary'
-                                    : 'border-gray-200 bg-white font-medium text-gray-600 hover:border-primary/40'"
-                                @click="selectTier(pk.id)"
-                            >
-                                {{ pk.name }}
-                            </button>
-                        </div>
-                        <div v-if="step === 1 && activePackage" class="mb-3 rounded-xl border border-gray-100 bg-gray-50 p-3 space-y-1.5">
-                            <p class="text-sm font-extrabold text-gray-900">{{ activePackage.name }} paketi</p>
-                            <p v-if="activePackage.description" class="text-xs text-gray-500">{{ activePackage.description }}</p>
-                        </div>
-                        <div v-if="step === 1" class="grid grid-cols-2 gap-2 sm:gap-3 items-stretch">
+                        <!-- Step 1: fiyatlandırma sayfasıyla aynı kartlar (tek paket, 1 / 3 / 6 / 12 ay) -->
+                        <div v-if="step === 1" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
                             <div
                                 v-for="plan in plans"
                                 :key="plan.id"
                                 role="button"
                                 tabindex="0"
                                 :aria-pressed="selectedPlan?.id === plan.id"
-                                class="relative min-h-[168px] sm:min-h-[225px] flex flex-col items-start justify-between p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border-2 transition-all text-left shadow-sm cursor-pointer"
+                                class="group relative h-full rounded-3xl border bg-white p-5 shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col text-left cursor-pointer"
                                 :class="selectedPlan?.id === plan.id
-                                    ? 'border-primary bg-primary/10 ring-2 ring-primary/20'
-                                    : 'border-gray-200 bg-white hover:border-primary/40 hover:bg-primary/5 hover:shadow-md'"
+                                    ? 'border-primary ring-2 ring-primary/30 shadow-primary/10'
+                                    : plan.badge ? 'border-primary/30 shadow-primary/10' : 'border-gray-200/90'"
                                 @click="selectPlan(plan)"
                                 @keydown.enter.prevent="selectPlan(plan)"
                                 @keydown.space.prevent="selectPlan(plan)"
                             >
                                 <div
                                     v-if="plan.badge"
-                                    class="absolute -top-2 right-2 sm:right-3 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider z-10 shadow-sm"
+                                    class="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider shadow-sm"
                                     :class="plan.badge === 'Popüler'
                                         ? 'border border-red-200 bg-red-50 text-red-600'
                                         : 'border border-blue-200 bg-blue-50 text-blue-700'"
                                 >
                                     <i v-if="plan.badge === 'Önerilen'" class="pi pi-bolt text-[10px] text-blue-600"></i>
-                                    <span v-else-if="plan.badge === 'Popüler'" class="text-red-500 text-[11px] leading-none">🔥</span>
+                                    <span v-else-if="plan.badge === 'Popüler'" class="text-red-500 text-xs leading-none">🔥</span>
                                     {{ plan.badge }}
                                 </div>
-                                <div class="flex items-start justify-between w-full gap-2 pt-6 sm:pt-7">
-                                    <div class="pr-1 sm:pr-6 min-w-0">
-                                        <div class="text-sm sm:text-base font-bold leading-tight text-gray-900 wrap-break-word">{{ plan.name }}</div>
-                                        <div class="text-xs sm:text-sm font-bold text-gray-900 mt-1 wrap-break-word">{{ plan.totalPrice }}</div>
-                                    </div>
-                                    <i v-if="selectedPlan?.id === plan.id" class="pi pi-check-circle text-primary text-xl"></i>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-xl font-semibold text-gray-900">{{ plan.name }}</h3>
+                                    <i v-if="selectedPlan?.id === plan.id" class="pi pi-check-circle text-primary text-lg"></i>
                                 </div>
-                                <div class="mt-3 sm:mt-4 w-full rounded-lg sm:rounded-xl border border-gray-100 bg-gray-50/80 px-2.5 sm:px-3 py-2">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <p class="text-[11px] sm:text-sm font-semibold text-primary leading-snug">
-                                            Aylık maliyet: {{ plan.monthlyCost }}
-                                        </p>
+                                <div class="mt-4 rounded-2xl border border-gray-100 bg-linear-to-b from-gray-50 to-white p-4">
+                                    <div class="flex items-end justify-between gap-2">
+                                        <span class="text-2xl xl:text-3xl font-bold tracking-tight text-gray-900 whitespace-nowrap leading-none">{{ plan.totalPrice }}</span>
+                                        <span class="text-xs text-gray-500 whitespace-nowrap pb-0.5">/ {{ plan.durationLabel }}</span>
                                     </div>
-                                    <div v-if="plan.showDiscount" class="text-[11px] sm:text-xs text-emerald-600 font-semibold mt-1 leading-snug">
-                                        İndirim: {{ plan.discountAmount }} ({{ plan.discountRate }})
+                                    <p class="mt-2 text-sm font-semibold text-primary">Aylık maliyet: {{ plan.monthlyCost }}</p>
+                                    <div v-if="plan.showDiscount" class="mt-2">
+                                        <span class="inline-flex rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 px-2.5 py-1 text-xs font-bold whitespace-nowrap">
+                                            Toplam İndirim {{ plan.discountAmount }}
+                                        </span>
                                     </div>
                                 </div>
-                                <PackageFeaturesDropdown compact :pkg="activePackage" class="mt-2" />
+                                <p class="mt-4 text-sm leading-relaxed text-gray-600 min-h-[42px]">{{ plan.description }}</p>
+
+                                <PackageFeaturesDropdown :pkg="activePackage" class="mt-3" />
+
+                                <div class="mt-3 mb-4 h-px w-full bg-gray-100"></div>
+                                <button
+                                    type="button"
+                                    class="mt-auto flex w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-semibold shadow-sm transition-all duration-200 active:scale-[0.99]"
+                                    :class="selectedPlan?.id === plan.id
+                                        ? 'bg-primary/90 text-white'
+                                        : 'bg-primary text-white hover:bg-primary/90 hover:shadow-md'"
+                                    @click.stop="choosePlan(plan)"
+                                >
+                                    Paketi Seç
+                                </button>
                             </div>
                         </div>
 
@@ -112,7 +109,7 @@
                                     <div class="flex items-start justify-between">
                                         <div>
                                             <p class="text-xs/5 text-white/80">TaşıBul Premium</p>
-                                            <p class="text-sm font-semibold">{{ selectedPlan?.name || '—' }}</p>
+                                            <p class="text-sm font-semibold">{{ summaryName }}</p>
                                         </div>
                                         <div class="flex items-center gap-1.5">
                                             <span class="w-7 h-7 rounded-full bg-white/25"></span>
@@ -139,7 +136,16 @@
                                 </div>
                             </div>
 
-                            <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                            <!-- Ek araç ödemesi özeti -->
+                            <div v-if="vehicleMode" class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                                <p class="text-xs text-gray-500">Ödenecek araç</p>
+                                <p class="text-sm font-semibold text-gray-900 truncate">{{ summaryName }}</p>
+                                <div v-if="premiumVehicle?.amount" class="mt-2 space-y-0.5 text-xs text-gray-600">
+                                    <p>Aylık ücret (KDV dahil) · içindeki KDV: {{ formatTl(premiumVehicle.amount.vat) }}</p>
+                                    <p class="text-sm font-bold text-primary">Toplam: {{ formatTl(premiumVehicle.amount.total) }}</p>
+                                </div>
+                            </div>
+                            <div v-else class="rounded-xl border border-gray-200 bg-gray-50 p-4">
                                 <div class="flex items-center justify-between gap-3">
                                     <div class="min-w-0">
                                         <p class="text-xs text-gray-500">Seçilen paket</p>
@@ -219,9 +225,9 @@
                         </div>
                     </div>
 
-                    <div class="px-4 sm:px-6 py-4 border-t border-gray-100 flex justify-between gap-2">
+                    <div class="px-4 sm:px-8 py-4 sm:py-5 border-t border-gray-100 flex justify-between gap-2">
                         <button
-                            v-if="step === 2"
+                            v-if="step === 2 && !vehicleMode"
                             type="button"
                             class="px-4 py-2.5 rounded-lg border border-gray-200 text-gray-700 font-medium hover:bg-gray-50 transition-colors"
                             @click="step = 1"
@@ -263,22 +269,35 @@ import api from '@/api';
 import { toast } from 'vue-sonner';
 
 const authStore = useAuthStore();
-const { showPremiumModal } = storeToRefs(authStore);
+const { showPremiumModal, premiumVehicle } = storeToRefs(authStore);
+/** Ek araç ödemesi modu: paket seçimi atlanır, doğrudan kart formu */
+const vehicleMode = computed(() => !!premiumVehicle.value);
+const summaryName = computed(() => {
+    if (vehicleMode.value) {
+        const v = premiumVehicle.value;
+        return `Araç aboneliği (${[v?.name, v?.plate].filter(Boolean).join(' · ') || 'Araç'})`;
+    }
+    return selectedPlan.value?.name || '—';
+});
+function formatTl(n) {
+    return `${Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺`;
+}
 
 const show = computed(() => !!showPremiumModal.value);
 const pricingStore = usePricingPlansStore();
 const { packages } = storeToRefs(pricingStore);
 /** Seçili paket türü (Bireysel / Küçük / Orta / Büyük İşletme) */
-const tierId = ref('individual');
-const activePackage = computed(() => packages.value.find((p) => p.id === tierId.value) || packages.value[0]);
+/** Fiyatlandırma sayfasıyla aynı: tek paket (Bireysel, 1 araç dahil; ek araçlar araç başı aylık) */
+const activePackage = computed(() => packages.value.find((p) => p.id === 'individual') || packages.value[0]);
 const plans = computed(() => activePackage.value?.plans || []);
 watch(show, (open) => {
-    if (open) pricingStore.loadPackages(authStore.user?.type || null);
+    if (!open) return;
+    if (vehicleMode.value) {
+        step.value = 2;
+        return;
+    }
+    pricingStore.loadPackages(authStore.user?.type || null);
 });
-function selectTier(id) {
-    tierId.value = id;
-    selectedPlan.value = null;
-}
 
 const step = ref(1); // 1: plan seçimi, 2: ödeme bilgileri (UI)
 /** Store’daki tam plan nesnesi (servise gönderilecek) */
@@ -304,6 +323,12 @@ function selectPlan(plan) {
     selectedPlan.value = plan;
 }
 
+/** Karttaki "Paketi Seç": paketi seçip doğrudan ödeme adımına geçer */
+function choosePlan(plan) {
+    selectedPlan.value = plan;
+    step.value = 2;
+}
+
 const cardDisplayName = computed(() => (paymentForm.value.name || 'AD SOYAD').toUpperCase());
 const cardDisplayNumber = computed(() => {
     const digits = String(paymentForm.value.number || '').replace(/\D/g, '');
@@ -327,6 +352,7 @@ const cardDisplayCvc = computed(() => {
 
 function close() {
     authStore.showPremiumModal = false;
+    authStore.premiumVehicle = null;
     step.value = 1;
     selectedPlan.value = null;
     paymentForm.value = { name: '', number: '', exp: '', cvc: '' };
@@ -350,7 +376,7 @@ function handleSubmit() {
 function validatePaymentForm() {
     const errs = { name: '', number: '', exp: '', cvc: '', plan: '' };
 
-    if (!selectedPlan.value) errs.plan = 'Lütfen paket seçin.';
+    if (!vehicleMode.value && !selectedPlan.value) errs.plan = 'Lütfen paket seçin.';
 
     const name = String(paymentForm.value.name ?? '').trim();
     if (!name) errs.name = 'Kart üzerindeki ad zorunludur.';
@@ -422,19 +448,18 @@ async function submitPayment() {
         const mm = expDigits.slice(0, 2).padStart(2, '0');
         const yy = expDigits.slice(2, 4);
 
-        const res = await api.post(
-            '/payment/create',
-            {
-                plan: planPayload,
-                plan_months,
-                cc_owner: String(paymentForm.value.name ?? '').trim(),
-                card_number,
-                expiry_month: mm,
-                expiry_year: yy,
-                cvv: card_cvc,
-            },
-            { timeout: 120000 }
-        );
+        const card = {
+            cc_owner: String(paymentForm.value.name ?? '').trim(),
+            card_number,
+            expiry_month: mm,
+            expiry_year: yy,
+            cvv: card_cvc,
+        };
+        const body = vehicleMode.value
+            ? { purpose: 'vehicle', user_car_id: premiumVehicle.value.id, ...card }
+            : { plan: planPayload, plan_months, ...card };
+
+        const res = await api.post('/payment/create', body, { timeout: 120000 });
 
         if (res.status < 200 || res.status >= 300) {
             toast.error(res.data?.message || 'Ödeme isteği tamamlanamadı.', { description: 'Ödeme', duration: 5000 });
@@ -480,7 +505,7 @@ async function submitPayment() {
         if (isObj && content.status === 'paid') {
             await authStore.checkToken();
             toast.success(res.data?.message || 'Ödeme başarılı.', {
-                description: 'Premium hesabınız aktif edildi.',
+                description: vehicleMode.value ? 'Araç aboneliğiniz aktif edildi.' : 'Premium hesabınız aktif edildi.',
                 duration: 6000,
             });
             try {

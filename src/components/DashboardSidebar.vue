@@ -1,6 +1,21 @@
 <template>
-    <!-- Dashboard sol menüsü: sol kenara yapışık, tam yükseklik; mobilde gizli (mobil menü ayrı) -->
-    <aside class="hidden md:flex md:w-[260px] md:shrink-0 md:flex-col md:bg-white md:border-r md:border-gray-200 md:overflow-y-auto">
+    <!--
+        Dashboard sol menüsü: header'ın (h-16) altında sabit; içerik kaydırılırken yerinde kalır, menü uzunsa kendi içinde kayar.
+        Mobilde gizli (mobil menü ayrı).
+    -->
+    <aside class="hidden md:flex md:w-[260px] md:shrink-0 md:flex-col md:bg-white md:border-r md:border-gray-200 md:overflow-y-auto md:sticky md:top-16 md:self-start md:h-[calc(100vh-4rem)]">
+        <!-- En üstte: ilan listesine dönüş (ilan listesi araç sahipleri içindir; yük sahibi /panel'den hesabına yönlenir) -->
+        <div v-if="showListingsLink" class="px-3 pt-3">
+            <RouterLink
+                to="/panel"
+                class="flex h-11 items-center gap-3 rounded-xl bg-primary px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary/90"
+            >
+                <i class="pi pi-arrow-left text-[13px]" aria-hidden="true" />
+                <span class="truncate">İlanlara Git</span>
+                <i class="pi pi-list ml-auto text-[14px] text-white/80" aria-hidden="true" />
+            </RouterLink>
+        </div>
+
         <!-- Kullanıcı -->
         <div class="flex items-center gap-3 px-5 py-5 border-b border-gray-100">
             <span
@@ -95,6 +110,8 @@ const initials = computed(
             .map((p) => p[0]?.toLocaleUpperCase('tr-TR'))
             .join('') || '?'
 );
+/** "İlanlara Git": ilan listesi (/panel) araç sahipleri içindir */
+const showListingsLink = computed(() => user.value?.type !== 'cargo_owner');
 const roleLabel = computed(() => (user.value?.type === 'cargo_owner' ? 'Yük Sahibi' : user.value?.type === 'driver' ? 'Sürücü' : 'Araç Sahibi'));
 
 function isActive(item) {

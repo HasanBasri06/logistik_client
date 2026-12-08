@@ -15,16 +15,13 @@ import AccountMessagesPage from "./pages/AccountMessagesPage.vue";
 import AccountVehiclesPage from "./pages/AccountVehiclesPage.vue";
 import LoadAlarmsPage from "./pages/LoadAlarmsPage.vue";
 import LoadAlarmCreatePage from "./pages/LoadAlarmCreatePage.vue";
-import AccountChangePasswordPage from "./pages/AccountChangePasswordPage.vue";
-import VehicleOwnerSettingsPage from "./pages/VehicleOwnerSettingsPage.vue";
 import AccountVerifyPage from "./pages/AccountVerifyPage.vue";
 import CargoOwnerPage from "./pages/CargoOwnerPage.vue";
 import CargoOwnerReviewsPage from "./pages/CargoOwnerReviewsPage.vue";
 import CargoOwnerMessagesPage from "./pages/CargoOwnerMessagesPage.vue";
 import CargoOwnerPostsPage from "./pages/CargoOwnerPostsPage.vue";
 import CargoOwnerAddressesPage from "./pages/CargoOwnerAddressesPage.vue";
-import CargoOwnerChangePasswordPage from "./pages/CargoOwnerChangePasswordPage.vue";
-import CargoOwnerSettingsPage from "./pages/CargoOwnerSettingsPage.vue";
+import AccountSettingsPage from "./pages/AccountSettingsPage.vue";
 import CargoOwnerVerifyAccountPage from "./pages/CargoOwnerVerifyAccountPage.vue";
 import CallCustomersPage from "./pages/CallCustomersPage.vue";
 import PostDetail from "./posts/Detail.vue";
@@ -224,24 +221,39 @@ const routes = [
     },
     {
         path: '/vehicle-owner/settings',
-        component: VehicleOwnerSettingsPage,
+        component: AccountSettingsPage,
         meta: {
             layout: Layout,
             title: 'Ayarlar',
+            settingsTab: 'account',
             requiresAuth: true,
             authorization: 'vehicle_owner'
         }
     },
     {
-        path: '/vehicle-owner/change-password',
-        component: AccountChangePasswordPage,
+        path: '/vehicle-owner/settings/abonelik',
+        component: AccountSettingsPage,
         meta: {
             layout: Layout,
-            title: 'Şifre Değiştir',
+            title: 'Aboneliğim',
+            settingsTab: 'subscription',
             requiresAuth: true,
             authorization: 'vehicle_owner'
         }
     },
+    {
+        path: '/vehicle-owner/settings/sifre',
+        component: AccountSettingsPage,
+        meta: {
+            layout: Layout,
+            title: 'Şifre İşlemleri',
+            settingsTab: 'password',
+            requiresAuth: true,
+            authorization: 'vehicle_owner'
+        }
+    },
+    // Şifre işlemleri Ayarlar sekmesinde (eski bağlantılar için yönlendirme)
+    { path: '/vehicle-owner/change-password', redirect: '/vehicle-owner/settings/sifre' },
     {
         path: '/vehicle-owner/verify',
         component: AccountVerifyPage,
@@ -324,24 +336,39 @@ const routes = [
     },
     {
         path: '/cargo-owner/settings',
-        component: CargoOwnerSettingsPage,
+        component: AccountSettingsPage,
         meta: {
             layout: Layout,
             title: 'Ayarlar',
+            settingsTab: 'account',
             requiresAuth: true,
             authorization: 'cargo_owner'
         }
     },
     {
-        path: '/cargo-owner/change-password',
-        component: CargoOwnerChangePasswordPage,
+        path: '/cargo-owner/settings/abonelik',
+        component: AccountSettingsPage,
         meta: {
             layout: Layout,
-            title: 'Şifre Değiştir',
+            title: 'Aboneliğim',
+            settingsTab: 'subscription',
             requiresAuth: true,
             authorization: 'cargo_owner'
         }
     },
+    {
+        path: '/cargo-owner/settings/sifre',
+        component: AccountSettingsPage,
+        meta: {
+            layout: Layout,
+            title: 'Şifre İşlemleri',
+            settingsTab: 'password',
+            requiresAuth: true,
+            authorization: 'cargo_owner'
+        }
+    },
+    // Şifre işlemleri Ayarlar sekmesinde (eski bağlantılar için yönlendirme)
+    { path: '/cargo-owner/change-password', redirect: '/cargo-owner/settings/sifre' },
     {
         path: '/cargo-owner/verify',
         component: CargoOwnerVerifyAccountPage,
@@ -578,6 +605,11 @@ export const router = createRouter({
 })
 
 // Router guard: Auth kontrolü ve yönlendirmeler
+/** Abonelik süresi dolmuşken açılmayan sayfalar: ilan detayı (hesap sayfaları açılır ama içerik kilitlenir) */
+function isBlockedWhenExpired(path) {
+    return path.startsWith('/posts/') || path.startsWith('/product/')
+}
+
 router.beforeEach(async (to, from, next) => {
     const authStore = useAuthStore()
     const adminStore = useAdminStore()
@@ -667,6 +699,18 @@ router.beforeEach(async (to, from, next) => {
 
     if (userToken && to.meta.authorization && to.meta.authorization !== authStore.user?.type) {
         next('/')
+        return
+    }
+
+    // Abonelik süresi dolmuş + ödeme onaysız: ilan detayı açılmaz → abonelik modalı.
+    // Hesap sayfaları açılır; içerikleri SubscriptionLockOverlay ile kilitlenir (Ayarlar > Abonelik hariç).
+    if (userToken && authStore.isSubscriptionExpired && isBlockedWhenExpired(to.path)) {
+        authStore.showPremiumModal = true
+        if (from.matched.length) {
+            next(false)
+        } else {
+            next(authStore.user?.type === 'cargo_owner' ? '/cargo-owner' : '/vehicle-owner')
+        }
         return
     }
 

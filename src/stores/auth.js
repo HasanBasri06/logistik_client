@@ -240,10 +240,36 @@ export const useAuthStore = defineStore('auth', () => {
 
     /** payment_confirm === 0 ise ilan yayınlama vb. işlemlere izin verilmez; Premium modalı gösterilir. */
     const showPremiumModal = ref(false)
+    /**
+     * Doluysa Premium modalı ek araç ödemesi modunda açılır (paket seçimi yok, doğrudan kart formu):
+     * { id: user_car_id, plate, name, amount: { net, vat, total } }
+     */
+    const premiumVehicle = ref(null)
+    const openVehiclePayment = (vehicle) => {
+        premiumVehicle.value = vehicle
+        showPremiumModal.value = true
+    }
     const canPublishListing = computed(() => {
         const u = user.value
         if (!u) return false
         return u.payment_confirm !== 0 && u.payment_confirm !== false
+    })
+
+    /**
+     * Abonelik süresi dolmuş ve ödeme onaylanmamış (end_payment_date < şimdi && payment_confirm 0):
+     * her sayfada kırmızı uyarı gösterilir, ilan detayı / işler vb. açılmaz, abonelik modalı açılır.
+     */
+    const isSubscriptionExpired = computed(() => {
+        const u = user.value
+        if (!u || (u.type !== 'cargo_owner' && u.type !== 'vehicle_owner')) return false
+        const confirmed = u.payment_confirm === 1 || u.payment_confirm === true || u.payment_confirm === '1'
+        if (confirmed || !u.end_payment_date) return false
+        // Sunucu "Y-m-d H:i:s" biçiminde, İstanbul saatiyle (UTC+3, yaz saati yok) saklar.
+        // Saat dilimi belirtilmemişse +03:00 eklenir; böylece tarayıcının saat diliminden bağımsız karşılaştırılır.
+        const raw = String(u.end_payment_date).trim().replace(' ', 'T')
+        const hasZone = /(Z|[+-]\d{2}:?\d{2})$/i.test(raw)
+        const end = new Date(hasZone ? raw : `${raw}+03:00`)
+        return !Number.isNaN(end.getTime()) && end.getTime() < Date.now()
     })
 
     /** Eski adıyla korunuyor: giriş artık ayrı sayfa (`/giris`) */
@@ -320,7 +346,10 @@ export const useAuthStore = defineStore('auth', () => {
         user,
         isAuthenticated,
         showPremiumModal,
+        premiumVehicle,
+        openVehiclePayment,
         canPublishListing,
+        isSubscriptionExpired,
         requestShowLoginModal,
         openLoginModal,
         setToken,

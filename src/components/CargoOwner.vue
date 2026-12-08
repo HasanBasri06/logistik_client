@@ -50,7 +50,8 @@ const groups = computed(() => [
                 label: 'Ayarlar',
                 to: '/cargo-owner/settings',
                 icon: 'pi-cog',
-                match: (p) => p.startsWith('/cargo-owner/settings') || p === '/cargo-owner/change-password',
+                // Ayarlar sekmeleri (Hesap, Aboneliğim, Şifre İşlemleri) ve ödeme sonucu sayfaları
+                match: (p) => p.startsWith('/cargo-owner/settings') || p.startsWith('/odeme/'),
             },
         ],
     },

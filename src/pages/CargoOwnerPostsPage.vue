@@ -4,10 +4,10 @@
         
             <div class="flex flex-row w-full h-[calc(100vh-64px)] bg-gray-50">
                 <CargoOwner />
-                <div class="flex-1 min-w-0 min-h-0 flex flex-col p-4 sm:p-6">
-                    <!-- Sayfa yolu: içerik alanının en üstünde -->
-                    <AccountBreadcrumb class="mb-4 shrink-0" />
-                    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm flex-1 sm:p-5 flex flex-col overflow-hidden">
+                <div class="flex-1 min-w-0 min-h-0 flex flex-col overflow-y-auto px-4 pt-4 sm:px-6 sm:pt-6">
+                    <!-- Sayfa yolu içerik kartının içinde; kart sayfanın altına kadar iner (alt boşluk yok) -->
+                    <div class="bg-white rounded-t-2xl border border-b-0 border-gray-200 shadow-sm flex-1 sm:p-5 flex flex-col overflow-hidden">
+                        <AccountBreadcrumb class="mb-4 shrink-0 px-4 pt-4 sm:px-0 sm:pt-0" />
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
                             <h2 class="text-2xl font-semibold text-gray-900">İlanlarım</h2>
                             <router-link

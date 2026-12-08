@@ -55,7 +55,8 @@ const groups = computed(() => [
                 label: 'Ayarlar',
                 to: '/vehicle-owner/settings',
                 icon: 'pi-cog',
-                match: (p) => p.startsWith('/vehicle-owner/settings') || p === '/vehicle-owner/change-password',
+                // Ayarlar sekmeleri (Hesap, Aboneliğim, Şifre İşlemleri) ve ödeme sonucu sayfaları
+                match: (p) => p.startsWith('/vehicle-owner/settings') || p.startsWith('/odeme/'),
             },
         ],
     },

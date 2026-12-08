@@ -18,12 +18,16 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useHead } from '@vueuse/head';
+import { useAuthStore } from '@/stores/auth';
 
 const route = useRoute();
+const authStore = useAuthStore();
 const siteUrl = 'https://tasibul.com';
 
 const accountRoot = computed(() => {
-    const isCargoOwner = route.path.startsWith('/cargo-owner');
+    // /odeme/* gibi hesap öneki olmayan sayfalarda hesap türüne göre
+    const isCargoOwner = route.path.startsWith('/cargo-owner')
+        || (!route.path.startsWith('/vehicle-owner') && authStore.user?.type === 'cargo_owner');
     return {
         path: isCargoOwner ? '/cargo-owner' : '/vehicle-owner',
         label: 'Hesabım'
@@ -50,6 +54,16 @@ const crumbs = computed(() => {
         { label: 'Anasayfa', to: '/' },
         { label: accountRoot.value.label, to: accountRoot.value.path }
     ];
+
+    // Ayarlar sekmeleri ve ödeme sonucu: Hesabım / Ayarlar / (Aboneliğim) / ...
+    const settingsPath = `${accountRoot.value.path}/settings`;
+    const isPayment = route.path.startsWith('/odeme/');
+    if (isPayment || route.path.startsWith(`${settingsPath}/`)) {
+        items.push({ label: 'Ayarlar', to: settingsPath });
+    }
+    if (isPayment) {
+        items.push({ label: 'Aboneliğim', to: `${settingsPath}/abonelik` });
+    }
 
     if (route.path !== accountRoot.value.path) {
         items.push({ label: currentLabel.value, to: route.path });

@@ -11,6 +11,8 @@
     <component :is="layout">
       <RouterView></RouterView>
     </component>
+    <!-- Abonelik süresi dolmuşsa hesap sayfalarının içeriği kilitlenir -->
+    <SubscriptionLockOverlay />
     <!-- Yük sahibine gelen teklif bildirimleri (sağ üst) -->
     <OfferNotificationStack v-if="authStore.isAuthenticated && authStore.user?.type === 'cargo_owner'" />
   </div>
@@ -90,6 +92,8 @@ import Layout from './Layout.vue';
 import PremiumModal from './components/PremiumModal.vue';
 import CreatePostModal from './components/CreatePostModal.vue';
 import FirstPostSuccessModal from './components/FirstPostSuccessModal.vue';
+import SubscriptionLockOverlay from './components/SubscriptionLockOverlay.vue';
+import { useSubscriptionRefresh } from './composables/useSubscriptionRefresh';
 import {
   applyStayOnWebFromQuery,
   appleItunesAppMetaContent,
@@ -119,6 +123,8 @@ const postStore = usePostStore();
 useJobAssignedRedirect();
 // Yük sahibine yeni / güncellenen teklif: ses + sağ üst bildirim
 useOfferAlerts();
+// Abonelik durumu (payment_confirm / end_payment_date) sunucudan tazelenir
+useSubscriptionRefresh();
 const locationStore = useLocationStore();
 const { locationDeniedModalOpen, locationErrorCode } = storeToRefs(locationStore);
 const { retryLocationAfterSettings } = locationStore;

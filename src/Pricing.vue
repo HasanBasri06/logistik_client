@@ -38,47 +38,28 @@
                 </div>
             </Content>
 
-            <!-- Hesap türü ve paket seçimi -->
+            <!-- Hesap türü: Araç Sahibi / Yük Sahibi -->
             <Content class="relative pt-10 px-4">
-                <div class="flex flex-col items-center gap-4">
-                    <div class="inline-flex rounded-full border border-gray-200 bg-white p-1 shadow-sm" role="tablist">
+                <div class="flex justify-center">
+                    <div class="inline-flex rounded-full border border-gray-200 bg-white p-1 shadow-sm" role="tablist" aria-label="Hesap türü">
                         <button
                             v-for="t in accountTypes"
                             :key="t.value"
                             type="button"
                             role="tab"
                             :aria-selected="accountType === t.value"
-                            class="rounded-full px-5 py-2 text-sm font-semibold transition"
+                            class="inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition"
                             :class="accountType === t.value ? 'bg-primary text-white shadow' : 'text-gray-600 hover:text-primary'"
                             @click="accountType = t.value"
                         >
+                            <i :class="['pi', t.icon, 'text-[13px]']" aria-hidden="true"></i>
                             {{ t.label }}
                         </button>
-                    </div>
-                    <div v-if="packages.length > 1" class="flex flex-wrap justify-center gap-2" role="tablist">
-                        <button
-                            v-for="pk in packages"
-                            :key="pk.id"
-                            type="button"
-                            role="tab"
-                            :aria-selected="activePackage?.id === pk.id"
-                            class="rounded-full border px-4 py-1.5 text-sm transition"
-                            :class="activePackage?.id === pk.id
-                                ? 'border-primary bg-primary/10 font-bold text-primary'
-                                : 'border-gray-200 bg-white font-medium text-gray-600 hover:border-primary/40'"
-                            @click="tierId = pk.id"
-                        >
-                            {{ pk.name }}
-                        </button>
-                    </div>
-                    <div v-if="activePackage" class="max-w-2xl text-center">
-                        <h2 class="text-2xl font-bold text-gray-900">{{ activePackage.name }} paketi</h2>
-                        <p v-if="activePackage.description" class="mt-1 text-sm text-gray-500">{{ activePackage.description }}</p>
                     </div>
                 </div>
             </Content>
 
-            <!-- 4'lü Grid: seçili paketin süre seçenekleri -->
+            <!-- 4'lü Grid: paket süre seçenekleri -->
             <Content class="relative py-12 px-4 overflow-hidden">
                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                     <div
@@ -115,7 +96,7 @@
                         </div>
                         <p class="mt-4 text-sm leading-relaxed text-gray-600 min-h-[42px]">{{ plan.description }}</p>
 
-                        <PackageFeaturesDropdown :pkg="activePackage" class="mt-3" />
+                        <PackageFeaturesDropdown :pkg="activePackage" :account-type="accountType" class="mt-3" />
 
                         <div class="mt-3 mb-5 h-px w-full bg-gray-100"></div>
                         <button
@@ -128,6 +109,7 @@
                     </div>
                 </div>
             </Content>
+
         </main>
         <Footer />
     </div>
@@ -148,22 +130,16 @@ const authStore = useAuthStore();
 const pricingPlansStore = usePricingPlansStore();
 const { packages } = storeToRefs(pricingPlansStore);
 
-/** Araç sahibi: Bireysel + Küçük / Orta / Büyük İşletme; yük sahibi: Bireysel */
+/** Fiyatlandırma hesap türüne göre ayrılır; araç sahibinde çoklu araç bilgisi "Paket kullanım bilgileri"nde */
 const accountTypes = [
-    { value: 'vehicle_owner', label: 'Araç Sahibi' },
-    { value: 'cargo_owner', label: 'Yük Sahibi' },
+    { value: 'vehicle_owner', label: 'Araç Sahibi', icon: 'pi-car' },
+    { value: 'cargo_owner', label: 'Yük Sahibi', icon: 'pi-box' },
 ];
 const accountType = ref(authStore.user?.type === 'cargo_owner' ? 'cargo_owner' : 'vehicle_owner');
-const tierId = ref('individual');
-const activePackage = computed(() => packages.value.find((p) => p.id === tierId.value) || packages.value[0]);
+
+/** Tek paket (Bireysel); 1 araç dahil */
+const activePackage = computed(() => packages.value.find((p) => p.id === 'individual') || packages.value[0]);
 const plans = computed(() => activePackage.value?.plans || []);
 
-watch(
-    accountType,
-    async (type) => {
-        await pricingPlansStore.loadPackages(type);
-        if (!packages.value.some((p) => p.id === tierId.value)) tierId.value = 'individual';
-    },
-    { immediate: true }
-);
+watch(accountType, (type) => pricingPlansStore.loadPackages(type), { immediate: true });
 </script>

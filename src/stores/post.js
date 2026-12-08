@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
+import { useAuthStore } from "./auth";
 
 export const usePostStore = defineStore('post', () => {
     const page = ref(1);
@@ -95,6 +96,12 @@ export const usePostStore = defineStore('post', () => {
     }
 
     function openCreateModal() {
+        // Abonelik süresi dolmuşsa ilan oluşturma açılmaz, abonelik modalı gösterilir
+        const authStore = useAuthStore();
+        if (authStore.isSubscriptionExpired) {
+            authStore.showPremiumModal = true;
+            return;
+        }
         selectResetStates();
         resetPage();
         createModalOpen.value = true;

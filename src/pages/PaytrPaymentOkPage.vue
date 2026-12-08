@@ -8,17 +8,18 @@
                 <CargoOwner v-else-if="isCargoOwner" />
                 <AccountSidebar v-else />
 
+                <!-- Panel görünümü: gri zemin + beyaz içerik kartı (diğer hesap sayfalarıyla aynı) -->
                 <div
-                    class="bg-white flex-1 min-w-0 min-h-0 flex flex-col overflow-y-auto overscroll-y-contain pb-[max(1rem,env(safe-area-inset-bottom))]"
+                    class="flex-1 min-w-0 min-h-0 flex flex-col overflow-y-auto overscroll-y-contain p-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))]"
                 >
                     <!-- Sayfa yolu: içerik alanının en üstünde -->
-                    <AccountBreadcrumb class="mb-4 shrink-0 px-4 pt-4 sm:px-6" />
+                    <AccountBreadcrumb class="mb-4 shrink-0" />
                     <!-- Mobilde sidebar yok — hesap özeti -->
-                    <div class="md:hidden px-4 pt-4 pb-2 border-b border-gray-100 shrink-0">
+                    <div class="md:hidden mb-4 rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm shrink-0">
                         <UserSection />
                     </div>
 
-                    <div class="p-4 sm:p-6 lg:p-8 flex flex-col gap-5 sm:gap-6 min-h-full">
+                    <div class="rounded-2xl border border-gray-200 bg-white shadow-sm p-5 sm:p-6 lg:p-8 flex flex-col gap-5 sm:gap-6">
                         <div class="flex items-start gap-3 sm:gap-4">
                             <div
                                 class="shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center"
@@ -141,6 +142,13 @@
                                 Hesabıma git
                             </RouterLink>
                             <RouterLink
+                                :to="subscriptionPagePath"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded-lg border border-gray-200 bg-white text-gray-800 text-sm font-semibold hover:bg-gray-50 active:bg-gray-100 transition-colors"
+                            >
+                                <i class="pi pi-credit-card"></i>
+                                Aboneliğim
+                            </RouterLink>
+                            <RouterLink
                                 to="/panel"
                                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary/90 active:bg-primary/80 transition-colors"
                             >
@@ -179,6 +187,7 @@ import AccountSidebar from '@/components/AccountSidebar.vue';
 import AccountBreadcrumb from '@/components/AccountBreadcrumb.vue';
 import CargoOwner from '@/components/CargoOwner.vue';
 import UserSection from '@/components/UserSection.vue';
+import { subscriptionPath } from '@/utils/subscription';
 import api from '@/api';
 import { useAuthStore } from '@/stores/auth';
 
@@ -199,6 +208,8 @@ const isVehicleOwner = computed(() => user.value?.type === 'vehicle_owner');
 const accountHomePath = computed(() =>
     isCargoOwner.value ? '/cargo-owner' : '/vehicle-owner'
 );
+/** Ayarlar (abonelik bölümü) */
+const subscriptionPagePath = computed(() => subscriptionPath(user.value?.type));
 
 const createPostPath = computed(() =>
     isCargoOwner.value ? '/cargo-owner/posts/create' : null

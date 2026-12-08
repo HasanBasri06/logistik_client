@@ -189,7 +189,7 @@
                         <template v-else>
                             <!-- Tek araç: carousel yok, tek kart + beyaz alan -->
                             <div v-if="carsFromApi.length === 1" class="flex flex-col flex-1 min-h-0">
-                                <div class="vehicle-slide single-vehicle-slide flex flex-col items-center justify-center flex-1 bg-white">
+                                <div class="vehicle-slide single-vehicle-slide flex flex-col items-center justify-center flex-1">
                                     <div class="vehicle-slide cursor-pointer" @click="selectVehicleFromSlide(carsFromApi[0])">
                                         <img :src="getDisplayImage(carsFromApi[0])" :alt="carsFromApi[0].name" class="vehicle-slide-image" />
                                         <span class="vehicle-slide-label">{{ carsFromApi[0].name }}</span>
@@ -397,7 +397,8 @@
                 <p class="mt-2 text-sm leading-relaxed text-gray-600">
                     Birden fazla araç yüklediğinizde sizleri araç yönetim sistemine dahil ederiz. Burada sizler için tüm araçlarınızı yönetebileceğiniz ortak bir panel sunarız; bu panel sayesinde kendi araçlarınızın yönetimini kolaylıkla yapabilirsiniz.
                 </p>
-                <div class="mt-4 flex items-center gap-2 rounded-xl bg-primary/10 p-3 text-left text-sm font-semibold text-gray-700">
+                <!-- Ek araç ücreti şimdilik yok: fiyat yalnızca sunucu ücret döndürürse gösterilir -->
+                <div v-if="pricePerVehicle > 0" class="mt-4 flex items-center gap-2 rounded-xl bg-primary/10 p-3 text-left text-sm font-semibold text-gray-700">
                     <i class="pi pi-tag text-primary"></i>
                     <span>Her araç yüklemenizde <span class="font-extrabold text-primary">{{ pricePerVehicle }}₺</span> abonelik fiyatına yansır.</span>
                 </div>
@@ -688,7 +689,7 @@ async function fetchMyCars() {
         myCars.value = Array.isArray(content?.cars) ? content.cars : [];
         // Eski sunucu alanı göndermezse ekleme serbest
         canAddCar.value = content?.can_add_car ?? true;
-        pricePerVehicle.value = Number(content?.price_per_vehicle ?? 299);
+        pricePerVehicle.value = Number(content?.price_per_vehicle ?? 0);
     } catch (err) {
         console.error(err);
         myCars.value = [];
@@ -736,7 +737,7 @@ const selectDetail = (d) => {
 
 /** Tek araçlı üyelikte (is_multi_cargo_owner = no) ikinci araç: önce Çoklu Araç Yönetim modu */
 const canAddCar = ref(true);
-const pricePerVehicle = ref(299);
+const pricePerVehicle = ref(0);
 const showMultiModal = ref(false);
 const enablingMulti = ref(false);
 
@@ -835,7 +836,7 @@ onMounted(fetchMyCars);
 }
 
 .single-vehicle-slide {
-    background: #fff;
+    background: transparent;
 }
 
 .vehicle-select-carousel {
@@ -907,21 +908,31 @@ onMounted(fetchMyCars);
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    background: #f9fafb;
+    /* Şeffaf zemin: araç görselleri modalın arka planı üzerinde durur */
+    background: transparent;
     position: relative;
     /* Alttaki isim etiketi görselin üstüne binmesin */
     padding: 8px 56px 60px;
 }
 
 .vehicle-slide-image {
-    /* Görsel kutuya tamamen sığar, kırpılmaz */
+    /*
+     * Her araç aynı boyutta kutuda: sabit en-boy oranı (16:9), genişlik en fazla 720px.
+     * Kutu slayda sığmazsa orantılı küçülür (max-height); görsel kutuya sığdırılır, asla kırpılmaz.
+     * Açık renkli (beyaz) arka planlı görseller modal zeminine karışır.
+     */
     display: block;
+    flex: 0 1 auto;
     width: 100%;
-    height: 100%;
+    max-width: 720px;
+    aspect-ratio: 16 / 9;
+    height: auto;
     min-height: 0;
     max-height: 100%;
-    flex: 1 1 0;
     object-fit: contain;
+    object-position: center;
+    background: transparent;
+    mix-blend-mode: multiply;
 }
 
 .vehicle-slide-label {
@@ -932,7 +943,7 @@ onMounted(fetchMyCars);
     font-size: 1.125rem;
     font-weight: 600;
     color: #111827;
-    background: rgba(255,255,255,0.9);
+    background: transparent;
     padding: 0.5rem 1rem;
     border-radius: 0.5rem;
 }
