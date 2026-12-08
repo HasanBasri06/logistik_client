@@ -184,8 +184,7 @@
                                     :class="m.highlight ? 'bg-primary text-white' : 'bg-gray-50 border border-gray-100'"
                                 >
                                     <div class="flex items-center gap-1.5 text-[11px] font-semibold" :class="m.highlight ? 'text-white/80' : 'text-gray-500'">
-                                        <Fuel v-if="m.key === 'fuel'" class="w-3 h-3 text-amber-500" />
-                                        <i v-else :class="['pi', m.icon, 'text-xs', m.highlight ? '' : m.iconColor]"></i>{{ m.label }}
+                                        <i :class="['pi', m.icon, 'text-xs', m.highlight ? '' : m.iconColor]"></i>{{ m.label }}
                                     </div>
                                     <p class="mt-1 text-lg font-extrabold leading-tight" :class="m.highlight ? 'text-white' : 'text-gray-900'">
                                         {{ m.value }}<span v-if="m.unit" class="text-xs font-bold ml-0.5" :class="m.highlight ? 'text-white/80' : 'text-gray-400'">{{ m.unit }}</span>
@@ -198,8 +197,9 @@
                         </section>
                     </div>
 
-                    <!-- Alt: aracımız (oklarla / sürükleyerek araç değiştirilir) -->
-                    <section class="rounded-2xl bg-white border border-gray-200 shadow-sm overflow-hidden">
+                    <!-- Alt: aracımız (oklarla / sürükleyerek araç değiştirilir); birden fazla araçta yanında Şoför kutusu -->
+                    <div :class="hasDriverBox ? 'grid grid-cols-1 lg:grid-cols-4 gap-4' : ''">
+                    <section class="rounded-2xl bg-white border border-gray-200 shadow-sm overflow-hidden" :class="hasDriverBox ? 'lg:col-span-3' : ''">
                         <div v-if="!vehicles.length" class="flex flex-col items-center justify-center gap-3 py-16 text-center">
                             <span class="w-14 h-14 rounded-full bg-primary/10 text-primary flex items-center justify-center">
                                 <i class="pi pi-car text-2xl"></i>
@@ -211,7 +211,7 @@
                         <template v-else-if="selected">
                             <!-- Büyük görsel -->
                             <div class="relative bg-gradient-to-b from-gray-50 to-white px-6 pt-6 pb-3">
-                                <div class="h-56 sm:h-72 lg:h-80 sm:px-44 lg:px-52 flex items-center justify-center">
+                                <div class="h-56 sm:h-72 lg:h-80 sm:pl-44 lg:pl-52 sm:pr-14 flex items-center justify-center">
                                     <img
                                         v-if="selected.image"
                                         :key="selected.id"
@@ -246,33 +246,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Sağ: tahmini yakıt tüketimi (dikey gösterge) -->
-                                <div
-                                    class="pointer-events-none absolute right-16 lg:right-20 top-6 bottom-10 hidden sm:flex items-center gap-3"
-                                    :title="`Tahmini yakıt tüketimi: ${formatKm(fuelLiters)} L (ort. ${fuelRate(selected)} L / 100 km)`"
-                                >
-                                    <div class="flex flex-col text-right">
-                                        <span class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Tahmini yakıt</span>
-                                        <span class="text-2xl font-black text-gray-900 leading-tight">{{ formatKm(fuelLiters) }}</span>
-                                        <span class="text-xs font-bold text-amber-600">litre</span>
-                                        <span class="mt-1 text-[10px] text-gray-400">~{{ fuelRate(selected) }} L / 100 km</span>
-                                    </div>
-                                    <div class="flex flex-col items-center gap-2 h-full max-h-56 py-1">
-                                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
-                                            <Fuel class="w-4 h-4" />
-                                        </span>
-                                        <div class="relative w-3 flex-1 rounded-full bg-gray-200 overflow-hidden">
-                                            <div
-                                                class="absolute inset-x-0 bottom-0 rounded-full bg-gradient-to-t from-amber-500 to-amber-300 transition-[height] duration-700"
-                                                :style="{ height: fuelLevel + '%' }"
-                                            ></div>
-                                            <!-- Ölçek çizgileri -->
-                                            <span class="absolute inset-x-0 top-1/4 h-px bg-white/80"></span>
-                                            <span class="absolute inset-x-0 top-1/2 h-px bg-white/80"></span>
-                                            <span class="absolute inset-x-0 top-3/4 h-px bg-white/80"></span>
-                                        </div>
-                                    </div>
-                                </div>
                                 <button
                                     v-if="vehicles.length > 1"
                                     type="button"
@@ -308,8 +281,234 @@
 
                         </template>
                     </section>
+
+                    <!-- Şoför: aracın güncel şoförü ya da "Şoför Ata" -->
+                    <section v-if="hasDriverBox && selected" class="rounded-2xl bg-white border border-gray-200 shadow-sm p-5 flex flex-col">
+                        <div class="flex items-center justify-between gap-2">
+                            <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2">
+                                <i class="pi pi-id-card text-primary"></i> Şoför
+                            </h2>
+                            <span v-if="selected.plate" class="text-[11px] font-bold text-gray-400 tracking-wider">{{ selected.plate }}</span>
+                        </div>
+
+                        <template v-if="selected.driver">
+                            <div class="flex-1 flex flex-col items-center justify-center text-center py-4">
+                                <span class="w-16 h-16 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xl font-extrabold">
+                                    {{ initials(selected.driver.name) }}
+                                </span>
+                                <p class="mt-3 text-base font-bold text-gray-900 break-words">{{ selected.driver.name }}</p>
+                                <a v-if="!selected.driver.self" :href="`tel:+90${selected.driver.phone}`" class="mt-0.5 text-sm font-semibold text-primary hover:underline">
+                                    {{ formatPhone(selected.driver.phone) }}
+                                </a>
+                                <span v-if="selected.driver.self" class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary">
+                                    <i class="pi pi-user text-[10px]"></i> Bu aracı siz sürüyorsunuz
+                                </span>
+                                <span
+                                    v-else
+                                    class="mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold"
+                                    :class="selected.driver.activated ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
+                                >
+                                    <i :class="['pi text-[10px]', selected.driver.activated ? 'pi-check-circle' : 'pi-clock']"></i>
+                                    {{ selected.driver.activated ? 'Uygulamaya giriş yaptı' : 'İlk girişi bekleniyor' }}
+                                </span>
+                                <p v-if="selected.driver.assigned_at" class="mt-2 text-[11px] text-gray-400">
+                                    {{ formatDate(selected.driver.assigned_at) }} tarihinde atandı
+                                </p>
+                                <p v-if="selected.pending_job" class="mt-3 w-full rounded-xl bg-gray-50 border border-gray-100 px-3 py-2 text-xs text-gray-600">
+                                    <span class="font-semibold text-gray-800">Sıradaki iş:</span>
+                                    {{ selected.pending_job.from }} → {{ selected.pending_job.to }}
+                                </p>
+                            </div>
+                            <p v-if="selected.active_job" class="mb-2 text-[11px] text-gray-500 text-center">
+                                <i class="pi pi-info-circle mr-1"></i>Araç yolda; şoför teslimden sonra değiştirilebilir.
+                            </p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button
+                                    type="button"
+                                    class="h-10 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                                    :disabled="!!selected.active_job"
+                                    @click="openDriverModal('form')"
+                                >Değiştir</button>
+                                <button
+                                    type="button"
+                                    class="h-10 rounded-xl border border-red-200 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                                    :disabled="!!selected.active_job"
+                                    @click="openDriverModal('release')"
+                                >Kaldır</button>
+                            </div>
+                        </template>
+
+                        <button
+                            v-else
+                            type="button"
+                            class="group flex-1 mt-4 flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-gray-200 py-8 text-center hover:border-primary hover:bg-primary/5 transition-colors cursor-pointer"
+                            @click="openDriverModal('form')"
+                        >
+                            <span class="w-16 h-16 rounded-full bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
+                                <i class="pi pi-user-plus text-2xl"></i>
+                            </span>
+                            <span class="text-sm font-bold text-gray-900">Şoför Ata</span>
+                            <span class="px-4 text-xs text-gray-500">Bu aracın şoförü yok. Şoför atayın, işi telefonundan görüp başlatsın.</span>
+                        </button>
+                    </section>
+                    </div>
                     </div>
                     </Transition>
+
+                    <!-- Şoför ata / değiştir / kaldır penceresi -->
+                    <Teleport to="body">
+                        <div
+                            v-if="driverModal.open"
+                            class="fixed inset-0 z-[700] flex items-center justify-center bg-black/40 p-4"
+                            @click.self="closeDriverModal"
+                        >
+                            <div class="w-full max-w-md rounded-2xl bg-white shadow-xl" role="dialog" aria-modal="true" aria-labelledby="driver-modal-title">
+                                <div class="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
+                                    <h3 id="driver-modal-title" class="text-base font-bold text-gray-900">
+                                        {{ driverModal.mode === 'release' ? 'Şoförü kaldır' : driverModal.mode === 'confirm' ? 'Şoför atamasını onayla' : selected?.driver ? 'Şoförü değiştir' : 'Şoför Ata' }}
+                                    </h3>
+                                    <button type="button" class="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-500 cursor-pointer" aria-label="Kapat" @click="closeDriverModal">
+                                        <i class="pi pi-times text-sm"></i>
+                                    </button>
+                                </div>
+
+                                <!-- 1) Bilgiler -->
+                                <form v-if="driverModal.mode === 'form'" class="space-y-4 px-5 py-5" @submit.prevent="goDriverConfirm">
+                                    <!-- Kim sürecek: araç sahibi kendini yalnızca bir araca atayabilir -->
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button
+                                            type="button"
+                                            class="rounded-xl border-2 p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                                            :class="driverForm.self ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-gray-300'"
+                                            :disabled="!!selfElsewhere"
+                                            @click="driverForm.self = true"
+                                        >
+                                            <i class="pi pi-user text-primary"></i>
+                                            <p class="mt-1 text-sm font-bold text-gray-900">Kendim</p>
+                                            <p class="text-[11px] text-gray-500">Bu aracı ben süreceğim</p>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="rounded-xl border-2 p-3 text-left transition-colors cursor-pointer"
+                                            :class="!driverForm.self ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-gray-300'"
+                                            @click="driverForm.self = false"
+                                        >
+                                            <i class="pi pi-users text-primary"></i>
+                                            <p class="mt-1 text-sm font-bold text-gray-900">Başka biri</p>
+                                            <p class="text-[11px] text-gray-500">Şoför bilgilerini gir</p>
+                                        </button>
+                                    </div>
+                                    <p v-if="selfElsewhere" class="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                                        <i class="pi pi-info-circle mr-1"></i>Zaten <span class="font-semibold">{{ selfElsewhere.plate || selfElsewhere.name }}</span> aracının şoförüsünüz.
+                                        Kendinizi yalnızca bir araca atayabilirsiniz; önce o araçtan kendinizi kaldırın.
+                                    </p>
+                                    <span v-if="driverErrors.self" class="block text-xs text-red-600">{{ driverErrors.self }}</span>
+
+                                    <p v-if="driverForm.self" class="text-sm text-gray-600">
+                                        <span class="font-semibold text-gray-900">{{ selected?.plate || selected?.name }}</span> aracına kendinizi şoför olarak atayacaksınız.
+                                        Aracın işlerini kendiniz başlatıp yürütürsünüz.
+                                    </p>
+                                    <p v-else class="text-sm text-gray-600">
+                                        <span class="font-semibold text-gray-900">{{ selected?.plate || selected?.name }}</span> aracı için şoför bilgilerini girin.
+                                        Şoför, TaşıBul uygulamasına bu telefonla girip ilk girişte kendi şifresini oluşturur.
+                                    </p>
+                                    <template v-if="!driverForm.self">
+                                    <label class="block">
+                                        <span class="text-xs font-semibold text-gray-700">Ad Soyad</span>
+                                        <input
+                                            v-model="driverForm.full_name"
+                                            type="text"
+                                            maxlength="120"
+                                            autocomplete="name"
+                                            class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                            placeholder="Örn. Ahmet Yılmaz"
+                                        />
+                                        <span v-if="driverErrors.full_name" class="mt-1 block text-xs text-red-600">{{ driverErrors.full_name }}</span>
+                                    </label>
+                                    <label class="block">
+                                        <span class="text-xs font-semibold text-gray-700">Telefon</span>
+                                        <input
+                                            :value="driverForm.phone"
+                                            type="tel"
+                                            inputmode="numeric"
+                                            autocomplete="tel"
+                                            class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                            placeholder="5XX XXX XX XX"
+                                            @input="driverForm.phone = formatTrPhoneInput($event.target.value)"
+                                        />
+                                        <span v-if="driverErrors.phone" class="mt-1 block text-xs text-red-600">{{ driverErrors.phone }}</span>
+                                    </label>
+                                    </template>
+                                    <div class="flex justify-end gap-2 pt-1">
+                                        <button type="button" class="h-10 rounded-xl px-4 text-sm font-semibold text-gray-600 hover:bg-gray-100 cursor-pointer" @click="closeDriverModal">Vazgeç</button>
+                                        <button type="submit" class="h-10 rounded-xl bg-primary px-5 text-sm font-semibold text-white hover:bg-primary/90 cursor-pointer">Devam</button>
+                                    </div>
+                                </form>
+
+                                <!-- 2) Onay -->
+                                <div v-else-if="driverModal.mode === 'confirm'" class="space-y-4 px-5 py-5">
+                                    <div class="flex items-center gap-3 rounded-xl bg-gray-50 border border-gray-100 p-3">
+                                        <span class="w-11 h-11 shrink-0 rounded-full bg-primary/10 text-primary flex items-center justify-center font-extrabold">
+                                            {{ initials(confirmName) }}
+                                        </span>
+                                        <div class="min-w-0">
+                                            <p class="text-sm font-bold text-gray-900 truncate">{{ confirmName }}<span v-if="driverForm.self" class="text-primary"> (Siz)</span></p>
+                                            <p class="text-xs text-gray-500">{{ driverForm.self ? formatPhone(user?.phone) : driverForm.phone }} · {{ selected?.plate || selected?.name }}</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-gray-700">
+                                        <template v-if="selected?.driver">
+                                            <span class="font-semibold">{{ selected.driver.name }}</span> araçtan çıkarılacak ve
+                                        </template>
+                                        <template v-if="driverForm.self">Kendinizi bu araca şoför olarak atayacaksınız; aracın işleri sizde kalır.</template>
+                                        <template v-else><span class="font-semibold">{{ driverForm.full_name.trim() }}</span> bu araca şoför olarak atanacak.</template>
+                                        <template v-if="selected?.pending_job && !driverForm.self">
+                                            Aracın <span class="font-semibold">{{ selected.pending_job.from }} → {{ selected.pending_job.to }}</span> işi şoföre verilecek.
+                                        </template>
+                                        Onaylıyor musunuz?
+                                    </p>
+                                    <div v-if="!driverForm.self" class="rounded-xl border border-primary/20 bg-primary/5 p-3">
+                                        <p class="text-[11px] font-bold uppercase tracking-wide text-primary"><i class="pi pi-mobile mr-1"></i>Şoföre gidecek bildirim</p>
+                                        <p class="mt-1 text-sm text-gray-700">{{ driverMessagePreview }}</p>
+                                    </div>
+                                    <div class="flex justify-end gap-2">
+                                        <button type="button" class="h-10 rounded-xl px-4 text-sm font-semibold text-gray-600 hover:bg-gray-100 cursor-pointer" :disabled="driverModal.saving" @click="driverModal.mode = 'form'">Geri</button>
+                                        <button
+                                            type="button"
+                                            class="h-10 inline-flex items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60 cursor-pointer"
+                                            :disabled="driverModal.saving"
+                                            @click="submitDriver"
+                                        >
+                                            <i v-if="driverModal.saving" class="pi pi-spin pi-spinner text-xs"></i>
+                                            Onayla ve Ata
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Kaldır -->
+                                <div v-else class="space-y-4 px-5 py-5">
+                                    <p class="text-sm text-gray-700">
+                                        <span class="font-semibold">{{ selected?.driver?.name }}</span>
+                                        <span class="font-semibold"> {{ selected?.plate }}</span> aracından çıkarılsın mı?
+                                        <template v-if="selected?.driver?.self">Böylece başka bir aracın şoförü olarak kendinizi atayabilirsiniz.</template>
+                                        <template v-else>Aracın başlamamış işleri size geri döner; başka görevi yoksa şoförün oturumu kapatılır.</template>
+                                    </p>
+                                    <div class="flex justify-end gap-2">
+                                        <button type="button" class="h-10 rounded-xl px-4 text-sm font-semibold text-gray-600 hover:bg-gray-100 cursor-pointer" :disabled="driverModal.saving" @click="closeDriverModal">Vazgeç</button>
+                                        <button
+                                            type="button"
+                                            class="h-10 inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60 cursor-pointer"
+                                            :disabled="driverModal.saving"
+                                            @click="releaseDriver"
+                                        >
+                                            <i v-if="driverModal.saving" class="pi pi-spin pi-spinner text-xs"></i>
+                                            Şoförü Kaldır
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </Teleport>
 
                     <!-- Silikon damla: kaydırılan yönün tersindeki kenardan taşar -->
                     <div v-if="bulge" class="pointer-events-none fixed z-[600] flex items-center" :style="bulge.style">
@@ -347,7 +546,8 @@ import AccountBreadcrumb from '@/components/AccountBreadcrumb.vue';
 import { useAuthStore } from '@/stores/auth';
 import api from './api';
 import { vehicleImageUrl } from '@/lib/catalog-assets';
-import { Fuel } from 'lucide-vue-next';
+import { toast } from 'vue-sonner';
+import { formatTrPhoneInput, phoneDigits } from '@/lib/auth-ui';
 import SpeedGauge from '@/components/SpeedGauge.vue';
 import VehicleRouteMiniMap from '@/components/VehicleRouteMiniMap.vue';
 import { getEcho } from '@/echo';
@@ -367,26 +567,112 @@ const avgKm = (s) => {
     return counted > 0 ? s.total_km / counted : 0;
 };
 
-/**
- * Tahmini yakıt: sistemde yakıt verisi tutulmuyor; araç tipine göre ortalama tüketim (L/100 km)
- * ile sistemde yapılan km'den hesaplanır.
- */
-function fuelRate(v) {
-    const name = String(v?.name || '').toLocaleLowerCase('tr-TR');
-    if (/kamyonet|panelvan|pick ?up|minivan/.test(name)) return 12;
-    if (/tır|tir|çekici|cekici|dorse|lowbed/.test(name)) return 32;
-    if (/kamyon|teker/.test(name)) return 25;
-    return 28;
-}
-const fuelOf = (v) => ((Number(v?.stats?.total_km) || 0) * fuelRate(v)) / 100;
-const fuelLiters = computed(() => fuelOf(selected.value));
-
 /** Dikey çubuklar: filodaki en yüksek araca göre doluluk (en az %6 görünür) */
 const level = (val, max) => (val > 0 && max > 0 ? Math.max(6, Math.round((val / max) * 100)) : 0);
 const kmLevel = computed(() =>
     level(Number(selected.value?.stats?.total_km) || 0, Math.max(0, ...vehicles.value.map((v) => Number(v.stats?.total_km) || 0)))
 );
-const fuelLevel = computed(() => level(fuelLiters.value, Math.max(0, ...vehicles.value.map(fuelOf))));
+
+/* ---------- Şoför (birden fazla araçta) ---------- */
+const hasDriverBox = computed(() => vehicles.value.length > 1);
+const driverModal = ref({ open: false, mode: 'form', saving: false });
+const driverForm = ref({ self: false, full_name: '', phone: '' });
+/** Araç sahibinin kendini şoför atadığı başka bir araç (yalnızca bir araca atanabilir) */
+const selfElsewhere = computed(() => vehicles.value.find((v) => v.driver?.self && v.id !== selected.value?.id) ?? null);
+const ownerName = computed(() => [user.value?.first_name, user.value?.last_name].filter(Boolean).join(' ') || 'Siz');
+const confirmName = computed(() => (driverForm.value.self ? ownerName.value : driverForm.value.full_name.trim()));
+const driverErrors = ref({});
+
+const initials = (name) =>
+    String(name || '')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0].toLocaleUpperCase('tr-TR'))
+        .join('') || '?';
+const formatPhone = (p) => formatTrPhoneInput(String(p || ''));
+const formatDate = (iso) => {
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' });
+};
+
+/** Sunucunun şoföre gönderdiği SMS / bildirim metniyle aynı */
+const driverMessagePreview = computed(() => {
+    const j = selected.value?.pending_job;
+    return j
+        ? `${j.from || '-'} -> ${j.to || '-'} işine şoför olarak atandınız. TaşıBul uygulamasını indirerek işi görüntüleyip işi başlatabilirsiniz.`
+        : `${selected.value?.plate || ''} plakalı araca şoför olarak atandınız. TaşıBul uygulamasını indirerek size verilen işleri görüntüleyip başlatabilirsiniz.`;
+});
+
+function openDriverModal(mode) {
+    driverErrors.value = {};
+    driverForm.value = { self: false, full_name: '', phone: '' };
+    driverModal.value = { open: true, mode, saving: false };
+}
+function closeDriverModal() {
+    if (driverModal.value.saving) return;
+    driverModal.value.open = false;
+}
+
+function goDriverConfirm() {
+    const errs = {};
+    if (driverForm.value.self) {
+        driverErrors.value = selfElsewhere.value ? { self: 'Kendinizi yalnızca bir araca atayabilirsiniz.' } : {};
+        if (!selfElsewhere.value) driverModal.value.mode = 'confirm';
+        return;
+    }
+    const name = driverForm.value.full_name.trim();
+    if (name.length < 3) errs.full_name = 'Ad soyad en az 3 karakter olmalıdır.';
+    if (phoneDigits(driverForm.value.phone).length !== 10) errs.phone = 'Telefon numarası 10 haneli olmalıdır.';
+    driverErrors.value = errs;
+    if (!Object.keys(errs).length) driverModal.value.mode = 'confirm';
+}
+
+async function submitDriver() {
+    const car = selected.value;
+    if (!car || driverModal.value.saving) return;
+    driverModal.value.saving = true;
+    try {
+        const res = await api.post(
+            `/vehicle/cars/${car.id}/driver`,
+            driverForm.value.self
+                ? { self: true }
+                : { full_name: driverForm.value.full_name.trim(), phone: phoneDigits(driverForm.value.phone) }
+        );
+        toast.success(res.data?.message || 'Şoför atandı.');
+        driverModal.value.saving = false;
+        driverModal.value.open = false;
+        await loadStats({ silent: true });
+    } catch (e) {
+        const data = e?.response?.data;
+        const fieldErrs = data?.errors ?? data?.content?.errors ?? {};
+        driverErrors.value = {
+            self: fieldErrs.self?.[0],
+            full_name: fieldErrs.full_name?.[0],
+            phone: fieldErrs.phone?.[0],
+        };
+        driverModal.value.saving = false;
+        driverModal.value.mode = 'form';
+        toast.error(data?.message || 'Şoför atanamadı.');
+    }
+}
+
+async function releaseDriver() {
+    const car = selected.value;
+    if (!car || driverModal.value.saving) return;
+    driverModal.value.saving = true;
+    try {
+        const res = await api.delete(`/vehicle/cars/${car.id}/driver`);
+        toast.success(res.data?.message || 'Şoför kaldırıldı.');
+        driverModal.value.saving = false;
+        driverModal.value.open = false;
+        await loadStats({ silent: true });
+    } catch (e) {
+        driverModal.value.saving = false;
+        toast.error(e?.response?.data?.message || 'Şoför kaldırılamadı.');
+    }
+}
 
 /** Seçili aracın mini analiz kartları */
 const selectedTiles = computed(() => {
@@ -397,7 +683,7 @@ const selectedTiles = computed(() => {
         { key: 'km', label: 'Toplam yol', value: formatKm(st.total_km), unit: 'km', icon: 'pi-map', highlight: true },
         { key: 'cap', label: 'Kapasite', value: v.capacity_kg ? formatKm(v.capacity_kg) : '—', unit: v.capacity_kg ? 'kg' : '', icon: 'pi-box', iconColor: 'text-primary' },
         { key: 'pending', label: 'Bekleyen iş', value: st.pending_jobs, icon: 'pi-hourglass', iconColor: 'text-amber-500' },
-        { key: 'fuel', label: 'Tahmini yakıt', value: formatKm(fuelOf(v)), unit: 'L', icon: '', iconColor: '' },
+        { key: 'avg', label: 'Ort. iş mesafesi', value: formatKm(avgKm(st)), unit: 'km', icon: 'pi-arrows-h', iconColor: 'text-sky-500' },
         { key: 'done', label: 'Tamamlanan iş', value: st.completed_jobs, icon: 'pi-check-circle', iconColor: 'text-emerald-500' },
         { key: 'active', label: 'Şu an yolda', value: st.active_jobs, icon: 'pi-send', iconColor: 'text-secondary' },
     ];
